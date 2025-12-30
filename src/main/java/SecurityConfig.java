@@ -28,7 +28,7 @@ public class SecurityConfig {
 
     @Bean
     public InMemoryUserDetailsManager userDetailsService() {
-        // Owner account ni diri!
+        // Owner account ni diri!   
         UserDetails admin = User.withDefaultPasswordEncoder()
                 .username("owner")
                 .password("sony2025") // temporary password

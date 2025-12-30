@@ -28,6 +28,15 @@ public class Photo {
         return id;
     }
 
+    private String category;
+
+    // Add Getter and Setter
+    public String getCategory() {
+        return category;
+    }
+    public void setCategory(String category) {
+        this.category = category;
+    }
     public void setId(Long id) {
         this.id = id;
     }

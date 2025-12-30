@@ -28,7 +28,6 @@ public class PhotoController {
 
     @GetMapping("/")
     public String viewGallery(@RequestParam(required = false) String category, Model model) {
-        // 1. Sync local folder (Scanning)
         File folder = new File(UPLOAD_DIR);
         if (folder.exists() && folder.isDirectory()) {
             File[] files = folder.listFiles();
@@ -36,9 +35,7 @@ public class PhotoController {
                 for (File file : files) {
                     if (!file.isDirectory() && (file.getName().toLowerCase().endsWith(".jpg") ||
                             file.getName().toLowerCase().endsWith(".png"))) {
-
-                        // ONLY scan if the photo is NOT already in the database
-                        // This prevents overwriting your "Street" or "Wildlife" categories with "General"
+                        // Prevents overwriting existing categories with "General"
                         if (photoRepository.findByFileName(file.getName()).isEmpty()) {
                             photoService.scanAndSavePhoto(file, "General");
                         }
@@ -47,7 +44,6 @@ public class PhotoController {
             }
         }
 
-        // 2. Filter Logic
         List<Photo> photos;
         if (category != null && !category.isEmpty()) {
             photos = photoRepository.findByCategory(category);
@@ -58,15 +54,14 @@ public class PhotoController {
         model.addAttribute("photos", photos);
         return "gallery";
     }
+
     @PostMapping("/upload")
     public String uploadPhoto(@RequestParam("file") MultipartFile file,
-                              @RequestParam("categoryName") String categoryName) { // Change to String
+                              @RequestParam("categoryName") String categoryName) {
         if (!file.isEmpty()) {
             try {
                 File destFile = new File(UPLOAD_DIR + file.getOriginalFilename());
                 file.transferTo(destFile);
-
-                // Pass the String directly to the service
                 photoService.scanAndSavePhoto(destFile, categoryName);
             } catch (IOException e) {
                 e.printStackTrace();

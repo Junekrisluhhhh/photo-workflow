@@ -33,9 +33,8 @@ public class PhotoController {
             File[] files = folder.listFiles();
             if (files != null) {
                 for (File file : files) {
-                    if (!file.isDirectory() && (file.getName().toLowerCase().endsWith(".jpg") ||
-                            file.getName().toLowerCase().endsWith(".png"))) {
-                        // Prevents overwriting existing categories with "General"
+                    if (!file.isDirectory() && (file.getName().toLowerCase().endsWith(".jpg") || file.getName().toLowerCase().endsWith(".png"))) {
+                        // INTEGRATED FIX: Check if photo exists before scanning
                         if (photoRepository.findByFileName(file.getName()).isEmpty()) {
                             photoService.scanAndSavePhoto(file, "General");
                         }
@@ -44,35 +43,29 @@ public class PhotoController {
             }
         }
 
-        List<Photo> photos;
-        if (category != null && !category.isEmpty()) {
-            photos = photoRepository.findByCategory(category);
-        } else {
-            photos = photoRepository.findAll();
-        }
+        List<Photo> photos = (category != null && !category.isEmpty())
+                ? photoRepository.findByCategory(category)
+                : photoRepository.findAll();
 
         model.addAttribute("photos", photos);
         return "gallery";
     }
 
     @PostMapping("/upload")
-    public String uploadPhoto(@RequestParam("file") MultipartFile file,
-                              @RequestParam("categoryName") String categoryName) {
+    public String uploadPhoto(@RequestParam("file") MultipartFile file, @RequestParam("categoryName") String categoryName) {
         if (!file.isEmpty()) {
             try {
                 File destFile = new File(UPLOAD_DIR + file.getOriginalFilename());
                 file.transferTo(destFile);
                 photoService.scanAndSavePhoto(destFile, categoryName);
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
+            } catch (IOException e) { e.printStackTrace(); }
         }
         return "redirect:/";
     }
 
     @PostMapping("/edit/{id}")
     public String updateTitle(@PathVariable Long id, @RequestParam("title") String title) {
-        Photo photo = photoRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Invalid photo Id:" + id));
+        Photo photo = photoRepository.findById(id).orElseThrow();
         photo.setTitle(title);
         photoRepository.save(photo);
         return "redirect:/";
@@ -80,16 +73,12 @@ public class PhotoController {
 
     @GetMapping("/delete/{id}")
     public String deletePhoto(@PathVariable Long id) {
-        Photo photo = photoRepository.findById(id).orElse(null);
-        if (photo != null) {
+        photoRepository.findById(id).ifPresent(photo -> {
             try {
-                Path filePath = Paths.get(UPLOAD_DIR + photo.getFileName());
-                Files.deleteIfExists(filePath);
+                Files.deleteIfExists(Paths.get(UPLOAD_DIR + photo.getFileName()));
                 photoRepository.delete(photo);
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
-        }
+            } catch (IOException e) { e.printStackTrace(); }
+        });
         return "redirect:/";
     }
 }

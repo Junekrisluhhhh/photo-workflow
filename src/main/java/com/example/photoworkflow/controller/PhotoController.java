@@ -1,64 +1,156 @@
 package com.example.photoworkflow.controller;
 
 import com.example.photoworkflow.model.Photo;
-import com.example.photoworkflow.service.PhotoService;
 import com.example.photoworkflow.repository.PhotoRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
-import java.io.File;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;  
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.MediaType;
+import com.drew.imaging.ImageMetadataReader;
+import com.drew.metadata.Metadata;
+import com.drew.metadata.exif.ExifSubIFDDirectory;
+import java.io.ByteArrayInputStream;
 import java.util.List;
+import java.util.Map;
 
 @Controller
 public class PhotoController {
 
     @Autowired
-    private PhotoService photoService;
-
-    @Autowired
     private PhotoRepository photoRepository;
 
-    private final String UPLOAD_DIR = "D:/Pictures/Sony/Photo Contest/";
+    @GetMapping("/photo/{id}")
+    public ResponseEntity<byte[]> getPhoto(@PathVariable Long id) {
+        Photo photo = photoRepository.findById(id).orElseThrow();
+        return ResponseEntity.ok()
+                .contentType(MediaType.IMAGE_JPEG) // or determine from fileName
+                .body(photo.getImage());
+    }
 
     @GetMapping("/")
     public String viewGallery(@RequestParam(required = false) String category, Model model) {
-        File folder = new File(UPLOAD_DIR);
-        if (folder.exists() && folder.isDirectory()) {
-            File[] files = folder.listFiles();
-            if (files != null) {
-                for (File file : files) {
-                    if (!file.isDirectory() && (file.getName().toLowerCase().endsWith(".jpg") || file.getName().toLowerCase().endsWith(".png"))) {
-                        // INTEGRATED FIX: Check if photo exists before scanning
-                        if (photoRepository.findByFileName(file.getName()).isEmpty()) {
-                            photoService.scanAndSavePhoto(file, "General");
-                        }
-                    }
-                }
-            }
-        }
-
         List<Photo> photos = (category != null && !category.isEmpty())
                 ? photoRepository.findByCategory(category)
                 : photoRepository.findAll();
 
         model.addAttribute("photos", photos);
+        model.addAttribute("category", category);
         return "gallery";
+    }
+
+    @GetMapping("/api/photos")
+    public ResponseEntity<String> getPhotosJson(@RequestParam(required = false) String category,
+                                                 @RequestParam(defaultValue = "0") int page) {
+        int pageSize = 6;
+        int skip = page * pageSize;
+        
+        List<Photo> photos = (category != null && !category.isEmpty())
+                ? photoRepository.findByCategory(category)
+                : photoRepository.findAll();
+        
+        // Return JSON of photo IDs and basic info (without image data)
+        List<Map<String, Object>> photoData = photos.stream()
+                .skip(skip)
+                .limit(pageSize)
+                .map(p -> {
+                    Map<String, Object> map = new java.util.HashMap<>();
+                    map.put("id", p.getId());
+                    map.put("fileName", p.getFileName());
+                    map.put("title", p.getTitle());
+                    map.put("category", p.getCategory());
+                    map.put("aperture", p.getAperture());
+                    map.put("shutterSpeed", p.getShutterSpeed());
+                    map.put("iso", p.getIso());
+                    map.put("focalLength", p.getFocalLength());
+                    map.put("dateTaken", p.getDateTaken());
+                    return map;
+                })
+                .toList();
+        
+        try {
+            StringBuilder json = new StringBuilder("[");
+            for (int i = 0; i < photoData.size(); i++) {
+                Map<String, Object> photo = photoData.get(i);
+                json.append("{");
+                json.append("\"id\":").append(photo.get("id")).append(",");
+                json.append("\"fileName\":\"").append(escapeJson(photo.get("fileName").toString())).append("\",");
+                json.append("\"title\":\"").append(escapeJson(photo.get("title") != null ? photo.get("title").toString() : "")).append("\",");
+                json.append("\"category\":\"").append(escapeJson(photo.get("category") != null ? photo.get("category").toString() : "")).append("\",");
+                json.append("\"aperture\":\"").append(escapeJson(photo.get("aperture").toString())).append("\",");
+                json.append("\"shutterSpeed\":\"").append(escapeJson(photo.get("shutterSpeed").toString())).append("\",");
+                json.append("\"iso\":").append(photo.get("iso")).append(",");
+                json.append("\"focalLength\":\"").append(escapeJson(photo.get("focalLength") != null ? photo.get("focalLength").toString() : "")).append("\",");
+                json.append("\"dateTaken\":\"").append(escapeJson(photo.get("dateTaken") != null ? photo.get("dateTaken").toString() : "")).append("\"");
+                json.append("}");
+                if (i < photoData.size() - 1) json.append(",");
+            }
+            json.append("]");
+            return ResponseEntity.ok().header("Content-Type", "application/json").body(json.toString());
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
+
+    private String escapeJson(String str) {
+        if (str == null) return "";
+        return str.replace("\\", "\\\\")
+                  .replace("\"", "\\\"")
+                  .replace("\n", "\\n")
+                  .replace("\r", "\\r")
+                  .replace("\t", "\\t");
     }
 
     @PostMapping("/upload")
     public String uploadPhoto(@RequestParam("file") MultipartFile file, @RequestParam("categoryName") String categoryName) {
         if (!file.isEmpty()) {
             try {
-                File destFile = new File(UPLOAD_DIR + file.getOriginalFilename());
-                file.transferTo(destFile);
-                photoService.scanAndSavePhoto(destFile, categoryName);
-            } catch (IOException e) { e.printStackTrace(); }
+                byte[] imageBytes = file.getBytes();
+                Photo photo = new Photo();
+                photo.setFileName(file.getOriginalFilename());
+                photo.setImage(imageBytes);
+                photo.setCategory(categoryName);
+                photo.setAperture("N/A");
+                photo.setShutterSpeed("N/A");
+                photo.setIso(0);
+                photo.setFocalLength("N/A");
+                photo.setDateTaken("N/A");
+
+                try {
+                    Metadata metadata = ImageMetadataReader.readMetadata(new ByteArrayInputStream(imageBytes));
+                    ExifSubIFDDirectory directory = metadata.getFirstDirectoryOfType(ExifSubIFDDirectory.class);
+                    if (directory != null) {
+                        String aperture = directory.getDescription(ExifSubIFDDirectory.TAG_FNUMBER);
+                        if (aperture != null) photo.setAperture(aperture);
+                        
+                        String shutter = directory.getDescription(ExifSubIFDDirectory.TAG_EXPOSURE_TIME);
+                        if (shutter != null) photo.setShutterSpeed(shutter);
+                        
+                        Integer iso = directory.getInteger(ExifSubIFDDirectory.TAG_ISO_EQUIVALENT);
+                        if (iso != null) photo.setIso(iso);
+                        
+                        String focal = directory.getDescription(ExifSubIFDDirectory.TAG_FOCAL_LENGTH);
+                        if (focal != null) photo.setFocalLength(focal);
+                        
+                        String dateTaken = directory.getDescription(ExifSubIFDDirectory.TAG_DATETIME_ORIGINAL);
+                        if (dateTaken != null) photo.setDateTaken(dateTaken);
+                    }
+                } catch (Throwable e) {
+                    System.err.println("Warning: Could not extract EXIF from " + file.getOriginalFilename() + ": " + e.getMessage());
+                    // Continue with defaults - don't crash
+                }
+
+                photoRepository.save(photo);
+            } catch (Exception e) { 
+                System.err.println("Error uploading photo: " + e.getMessage());
+                e.printStackTrace(); 
+            }
         }
         return "redirect:/";
     }
@@ -73,12 +165,7 @@ public class PhotoController {
 
     @GetMapping("/delete/{id}")
     public String deletePhoto(@PathVariable Long id) {
-        photoRepository.findById(id).ifPresent(photo -> {
-            try {
-                Files.deleteIfExists(Paths.get(UPLOAD_DIR + photo.getFileName()));
-                photoRepository.delete(photo);
-            } catch (IOException e) { e.printStackTrace(); }
-        });
+        photoRepository.deleteById(id);
         return "redirect:/";
     }
 }

@@ -7,6 +7,8 @@ import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 @Configuration
 public class SecurityConfig {
@@ -16,7 +18,7 @@ public class SecurityConfig {
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/", "/images/**", "/css/**", "/js/**").permitAll()
+                        .requestMatchers("/", "/photo/**", "/images/**", "/css/**", "/js/**").permitAll()
                         .requestMatchers("/upload", "/delete/**", "/edit/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )
@@ -27,10 +29,22 @@ public class SecurityConfig {
     }
 
     @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
+
+    @Bean
     public InMemoryUserDetailsManager userDetailsService() {
-        UserDetails admin = User.withDefaultPasswordEncoder()
-                .username("owner")
-                .password("sony2025")
+        String username = System.getenv().getOrDefault("ADMIN_USERNAME", "june");
+        String password = System.getenv("ADMIN_PASSWORD");
+
+        if (password == null || password.isEmpty()) {
+            throw new IllegalStateException("ADMIN_PASSWORD environment variable must be set!");
+        }
+
+        UserDetails admin = User.builder()
+                .username(username)
+                .password(passwordEncoder().encode(password))
                 .roles("ADMIN")
                 .build();
         return new InMemoryUserDetailsManager(admin);

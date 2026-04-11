@@ -23,15 +23,19 @@ import java.util.Map;
 @Controller
 public class PhotoController {
 
-    @Autowired
-    private PhotoRepository photoRepository;
+    private final PhotoRepository photoRepository;
+
+    public PhotoController(PhotoRepository photoRepository) {
+        this.photoRepository = photoRepository;
+    }
 
     @GetMapping("/photo/{id}")
     public ResponseEntity<byte[]> getPhoto(@PathVariable Long id) {
-        Photo photo = photoRepository.findById(id).orElseThrow();
-        return ResponseEntity.ok()
-                .contentType(MediaType.IMAGE_JPEG) // or determine from fileName
-                .body(photo.getImage());
+        return photoRepository.findById(id)
+                .map(photo -> ResponseEntity.ok()
+                        .contentType(MediaType.IMAGE_JPEG)
+                        .body(photo.getImage()))
+                .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @GetMapping("/")

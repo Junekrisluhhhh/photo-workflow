@@ -31,6 +31,8 @@
             overflow: hidden;
             position: relative;
             cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
         }
         .photo-card:hover { 
             transform: scale(1.02); 
@@ -254,7 +256,7 @@
 
     <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-3 g-md-4" id="photoGallery">
         <div class="col" th:each="photo : ${photos}">
-            <div class="card photo-card h-100" th:ondblclick="'openPhotoModal(' + ${photo.id} + ')'" 
+            <div class="card photo-card h-100" th:onclick="'openPhotoModal(' + ${photo.id} + ')'" 
                  th:data-photo-id="${photo.id}"
                  th:data-file-name="${photo.fileName}"
                  th:data-title="${photo.title}"
@@ -272,12 +274,14 @@
                     <h5 class="card-title text-white fs-6" th:text="${photo.title != null ? photo.title : photo.fileName}"></h5>
 
                     <div sec:authorize="hasRole('ADMIN')" class="mt-2 mb-2">
-                        <form th:action="@{'/edit/' + ${photo.id}}" method="post" class="d-flex gap-2 mb-2 flex-column flex-sm-row" onclick="event.stopPropagation();">
-                            <input type="text" name="title" class="form-control form-control-sm bg-dark text-white border-secondary" placeholder="Set Title...">
-                            <button type="submit" class="btn btn-success btn-sm">Save</button>
-                        </form>
-                        <a th:href="@{'/delete/' + ${photo.id}}" class="btn btn-link text-danger btn-sm p-0 text-decoration-none d-block" onclick="event.stopPropagation(); return confirm('Delete this photo?')">🗑 Remove Photo</a>
-                    </div>
+                    <form th:action="@{'/edit/' + ${photo.id}}" method="post" class="d-flex gap-2 mb-2 flex-column flex-sm-row" 
+                        onclick="event.stopPropagation();">
+                        <input type="text" name="title" class="form-control form-control-sm bg-dark text-white border-secondary" placeholder="Set Title...">
+                        <button type="submit" class="btn btn-success btn-sm">Save</button>
+                    </form>
+                    <a th:href="@{'/delete/' + ${photo.id}}" class="btn btn-link text-danger btn-sm p-0 text-decoration-none d-block" 
+                    onclick="event.stopPropagation(); return confirm('Delete this photo?')">🗑 Remove Photo</a>
+                </div>
 
                     <hr style="border-color: #444; margin: 0.5rem 0;">
                     <div class="exif-text">

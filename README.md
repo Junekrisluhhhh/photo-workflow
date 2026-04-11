@@ -2,6 +2,30 @@
 
 A responsive photo portfolio application built with Spring Boot, featuring photo upload, categorization, and EXIF metadata display.
 
+## ☁️ Cloudinary Setup
+
+This application uses Cloudinary for cloud-based photo storage. You'll need a Cloudinary account to store and serve your photos.
+
+### Step 1: Create Cloudinary Account
+1. Go to [cloudinary.com](https://cloudinary.com) and sign up for a free account
+2. Verify your email and log in to your dashboard
+
+### Step 2: Get Your Cloudinary Credentials
+1. In your Cloudinary dashboard, go to "Account" → "Settings"
+2. Note down your:
+   - **Cloud Name** (found in the "Account" section)
+   - **API Key** (found in the "API Keys" section)
+   - **API Secret** (found in the "API Keys" section)
+
+### Step 3: Configure Environment Variables
+Add these to your Railway environment variables (or local .env file):
+
+```
+CLOUDINARY_CLOUD_NAME=your_cloud_name_here
+CLOUDINARY_API_KEY=your_api_key_here
+CLOUDINARY_API_SECRET=your_api_secret_here
+```
+
 ## 🚀 Deployment to Railway
 
 ### Prerequisites

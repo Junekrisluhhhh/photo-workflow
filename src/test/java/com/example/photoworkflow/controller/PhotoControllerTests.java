@@ -2,6 +2,7 @@ package com.example.photoworkflow.controller;
 
 import com.example.photoworkflow.model.Photo;
 import com.example.photoworkflow.repository.PhotoRepository;
+import com.example.photoworkflow.service.CloudinaryService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -29,11 +30,14 @@ class PhotoControllerTests {
     @Mock
     private PhotoRepository photoRepository;
 
+    @Mock
+    private CloudinaryService cloudinaryService;
+
     private Photo testPhoto;
 
     @BeforeEach
     void setUp() {
-        mockMvc = MockMvcBuilders.standaloneSetup(new com.example.photoworkflow.controller.PhotoController(photoRepository)).build();
+        mockMvc = MockMvcBuilders.standaloneSetup(new com.example.photoworkflow.controller.PhotoController(photoRepository, cloudinaryService)).build();
 
         // Create a sample photo for testing
         testPhoto = new Photo();
@@ -46,7 +50,8 @@ class PhotoControllerTests {
         testPhoto.setIso(800);
         testPhoto.setFocalLength("50mm");
         testPhoto.setDateTaken("2024:04:11 14:30:45");
-        testPhoto.setImage(new byte[]{1, 2, 3, 4, 5}); // Mock image bytes
+        testPhoto.setCloudinaryUrl("https://res.cloudinary.com/test/image/upload/v1234567890/photo-workflow/Street/test.jpg");
+        testPhoto.setCloudinaryPublicId("photo-workflow/Street/test_1234567890_test.jpg");
     }
 
     @Test
@@ -85,14 +90,13 @@ class PhotoControllerTests {
 
     @Test
     void testGetPhotoImage() throws Exception {
-        // ARRANGE: Mock the repository to return a photo with image data
+        // ARRANGE: Mock the repository to return a photo with Cloudinary URL
         when(photoRepository.findById(1L)).thenReturn(Optional.of(testPhoto));
 
-        // ACT & ASSERT: Test retrieving photo image
+        // ACT & ASSERT: Test redirecting to Cloudinary URL
         mockMvc.perform(get("/photo/1"))
-                .andExpect(status().isOk())
-                .andExpect(content().contentType(MediaType.IMAGE_JPEG))
-                .andExpect(content().bytes(testPhoto.getImage()));
+                .andExpect(status().isFound())
+                .andExpect(header().string("Location", testPhoto.getCloudinaryUrl()));
 
         // VERIFY: Confirm the repository was queried
         verify(photoRepository, times(1)).findById(1L);

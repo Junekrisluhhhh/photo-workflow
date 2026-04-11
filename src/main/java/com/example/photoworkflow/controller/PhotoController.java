@@ -2,6 +2,7 @@ package com.example.photoworkflow.controller;
 
 import com.example.photoworkflow.model.Photo;
 import com.example.photoworkflow.repository.PhotoRepository;
+import com.example.photoworkflow.service.CloudinaryService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -19,23 +20,29 @@ import com.drew.metadata.exif.ExifSubIFDDirectory;
 import java.io.ByteArrayInputStream;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 @Controller
 public class PhotoController {
 
     private final PhotoRepository photoRepository;
+    private final CloudinaryService cloudinaryService;
 
-    public PhotoController(PhotoRepository photoRepository) {
+    public PhotoController(PhotoRepository photoRepository, CloudinaryService cloudinaryService) {
         this.photoRepository = photoRepository;
+        this.cloudinaryService = cloudinaryService;
     }
 
     @GetMapping("/photo/{id}")
-    public ResponseEntity<byte[]> getPhoto(@PathVariable Long id) {
-        return photoRepository.findById(id)
-                .map(photo -> ResponseEntity.ok()
-                        .contentType(MediaType.IMAGE_JPEG)
-                        .body(photo.getImage()))
-                .orElseGet(() -> ResponseEntity.notFound().build());
+    public ResponseEntity<Void> getPhoto(@PathVariable Long id) {
+        Optional<Photo> photoOpt = photoRepository.findById(id);
+        if (photoOpt.isPresent()) {
+            return ResponseEntity.status(HttpStatus.FOUND)
+                    .header("Location", photoOpt.get().getCloudinaryUrl())
+                    .build();
+        } else {
+            return ResponseEntity.notFound().build();
+        }
     }
 
     @GetMapping("/")
@@ -115,10 +122,10 @@ public class PhotoController {
     public String uploadPhoto(@RequestParam("file") MultipartFile file, @RequestParam("categoryName") String categoryName) {
         if (!file.isEmpty()) {
             try {
+                // Extract EXIF data first
                 byte[] imageBytes = file.getBytes();
                 Photo photo = new Photo();
                 photo.setFileName(file.getOriginalFilename());
-                photo.setImage(imageBytes);
                 photo.setCategory(categoryName);
                 photo.setAperture("N/A");
                 photo.setShutterSpeed("N/A");
@@ -132,16 +139,16 @@ public class PhotoController {
                     if (directory != null) {
                         String aperture = directory.getDescription(ExifSubIFDDirectory.TAG_FNUMBER);
                         if (aperture != null) photo.setAperture(aperture);
-                        
+
                         String shutter = directory.getDescription(ExifSubIFDDirectory.TAG_EXPOSURE_TIME);
                         if (shutter != null) photo.setShutterSpeed(shutter);
-                        
+
                         Integer iso = directory.getInteger(ExifSubIFDDirectory.TAG_ISO_EQUIVALENT);
                         if (iso != null) photo.setIso(iso);
-                        
+
                         String focal = directory.getDescription(ExifSubIFDDirectory.TAG_FOCAL_LENGTH);
                         if (focal != null) photo.setFocalLength(focal);
-                        
+
                         String dateTaken = directory.getDescription(ExifSubIFDDirectory.TAG_DATETIME_ORIGINAL);
                         if (dateTaken != null) photo.setDateTaken(dateTaken);
                     }
@@ -150,10 +157,15 @@ public class PhotoController {
                     // Continue with defaults - don't crash
                 }
 
+                // Upload to Cloudinary
+                Map<String, Object> uploadResult = cloudinaryService.uploadImage(file, categoryName);
+                photo.setCloudinaryUrl((String) uploadResult.get("url"));
+                photo.setCloudinaryPublicId((String) uploadResult.get("public_id"));
+
                 photoRepository.save(photo);
-            } catch (Exception e) { 
+            } catch (Exception e) {
                 System.err.println("Error uploading photo: " + e.getMessage());
-                e.printStackTrace(); 
+                e.printStackTrace();
             }
         }
         return "redirect:/";
@@ -169,6 +181,15 @@ public class PhotoController {
 
     @GetMapping("/delete/{id}")
     public String deletePhoto(@PathVariable Long id) {
+        Photo photo = photoRepository.findById(id).orElse(null);
+        if (photo != null && photo.getCloudinaryPublicId() != null) {
+            try {
+                cloudinaryService.deleteImage(photo.getCloudinaryPublicId());
+            } catch (Exception e) {
+                System.err.println("Warning: Could not delete image from Cloudinary: " + e.getMessage());
+                // Continue with database deletion even if Cloudinary deletion fails
+            }
+        }
         photoRepository.deleteById(id);
         return "redirect:/";
     }

@@ -33,15 +33,19 @@ class PhotoTests {
     }
 
     @Test
-    void testPhotoWithImage() {
-        // ARRANGE & ACT: Create a photo with image bytes
+    void testPhotoWithCloudinaryData() {
+        // ARRANGE & ACT: Create a photo with Cloudinary data
         Photo photo = new Photo();
-        byte[] imageBytes = {1, 2, 3, 4, 5};
-        photo.setImage(imageBytes);
+        String cloudinaryUrl = "https://res.cloudinary.com/test/image/upload/v1234567890/photo-workflow/Street/test.jpg";
+        String publicId = "photo-workflow/Street/test_1234567890_test.jpg";
+        photo.setCloudinaryUrl(cloudinaryUrl);
+        photo.setCloudinaryPublicId(publicId);
 
-        // ASSERT: Verify image is stored correctly
-        assertNotNull(photo.getImage());
-        assertArrayEquals(imageBytes, photo.getImage());
+        // ASSERT: Verify Cloudinary data is stored correctly
+        assertNotNull(photo.getCloudinaryUrl());
+        assertNotNull(photo.getCloudinaryPublicId());
+        assertEquals(cloudinaryUrl, photo.getCloudinaryUrl());
+        assertEquals(publicId, photo.getCloudinaryPublicId());
     }
 
     @Test

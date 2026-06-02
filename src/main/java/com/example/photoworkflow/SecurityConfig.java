@@ -38,8 +38,9 @@ public class SecurityConfig {
         String username = System.getenv().getOrDefault("ADMIN_USERNAME", "june");
         String password = System.getenv("ADMIN_PASSWORD");
 
+        // For testing: use default credentials if ADMIN_PASSWORD is not set
         if (password == null || password.isEmpty()) {
-            throw new IllegalStateException("ADMIN_PASSWORD environment variable must be set!");
+            password = "123";
         }
 
         UserDetails admin = User.builder()

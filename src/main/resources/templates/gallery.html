@@ -5,209 +5,533 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>June Chrysler L. Mangyao | Portfolio</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
     <style>
+        :root {
+            --gold: #c8a96e;
+            --gold-dim: rgba(200,169,110,0.15);
+            --surface: #111110;
+            --surface-2: #1a1917;
+            --surface-3: #222120;
+            --surface-4: #2a2927;
+            --border: #333230;
+            --text: #e8e5e0;
+            --text-muted: #888480;
+            --text-ghost: #555250;
+        }
+
         * { box-sizing: border-box; }
         html, body { height: 100%; }
-        body { 
-            background-color: #121212; 
-            color: #e0e0e0; 
-            font-family: 'Segoe UI', sans-serif;
+        body {
+            background-color: var(--surface);
+            color: var(--text);
+            font-family: 'DM Sans', 'Segoe UI', sans-serif;
+            font-weight: 300;
             overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
         }
-        .navbar { 
-            background-color: #000; 
-            border-bottom: 1px solid #333;
-            padding: 0.5rem 0;
+
+        /* ── NAVBAR ── */
+        .navbar {
+            background-color: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 0.6rem 0;
         }
         .navbar-brand {
-            font-size: clamp(1.2rem, 4vw, 1.5rem);
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(1.15rem, 4vw, 1.45rem);
+            font-weight: 400;
+            letter-spacing: 0.01em;
+            color: var(--text) !important;
             white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
         }
+        .navbar .btn-outline-light {
+            border-color: var(--border);
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            font-weight: 400;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            padding: 0.35rem 0.9rem;
+            transition: all 0.2s ease;
+        }
+        .navbar .btn-outline-light:hover {
+            background: var(--surface-3);
+            border-color: var(--text-muted);
+            color: var(--text);
+        }
+        .navbar .btn-outline-danger {
+            font-size: 0.75rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            padding: 0.35rem 0.9rem;
+            border-color: #5a2a2a;
+            color: #e08080;
+        }
+        .navbar .btn-outline-danger:hover {
+            background: #3a1515;
+            border-color: #7a3a3a;
+            color: #f0a0a0;
+        }
+
+        /* ── ADMIN CONTROLS ── */
+        .admin-controls {
+            background: var(--surface-2);
+            border-radius: 10px;
+            padding: 1.25rem 1.5rem;
+            margin-bottom: 2rem;
+            border: 1px solid var(--border);
+        }
+        .admin-controls h4 {
+            font-family: 'DM Sans', sans-serif;
+            font-size: clamp(0.85rem, 3vw, 1rem);
+            font-weight: 500;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 1rem !important;
+        }
+
+        /* ── DRAG & DROP ZONE ── */
+        .drop-zone {
+            border: 2px dashed var(--border);
+            border-radius: 8px;
+            padding: 1.5rem 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: var(--surface-3);
+            position: relative;
+        }
+        .drop-zone.dragover {
+            border-color: var(--gold);
+            background: rgba(200,169,110,0.06);
+        }
+        .drop-zone input[type="file"] {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+            width: 100%;
+            height: 100%;
+        }
+        .drop-zone-icon { font-size: 1.5rem; margin-bottom: 0.4rem; opacity: 0.5; }
+        .drop-zone-text { font-size: 0.8rem; color: var(--text-muted); }
+        .drop-zone-filename { font-size: 0.8rem; color: var(--gold); margin-top: 0.3rem; display: none; }
+
+        .admin-controls .form-control,
+        .admin-controls .form-select {
+            background: var(--surface-3) !important;
+            border-color: var(--border) !important;
+            color: var(--text) !important;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.875rem;
+            border-radius: 6px;
+            transition: border-color 0.2s;
+        }
+        .admin-controls .form-control:focus,
+        .admin-controls .form-select:focus {
+            border-color: var(--gold) !important;
+            box-shadow: 0 0 0 2px rgba(200,169,110,0.15);
+        }
+        .admin-controls .form-control option,
+        .admin-controls .form-select option { background: var(--surface-3); }
+        .admin-controls .btn-primary {
+            background: var(--gold);
+            border-color: var(--gold);
+            color: #111;
+            font-size: 0.8rem;
+            font-weight: 500;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            border-radius: 6px;
+            padding: 0.45rem 1.25rem;
+            transition: all 0.2s;
+        }
+        .admin-controls .btn-primary:hover { background: #b09050; border-color: #b09050; }
+        .form-label {
+            color: var(--text-muted) !important;
+            font-size: 0.72rem !important;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        /* ── FILTER SECTION ── */
+        .filter-section {
+            margin-bottom: 2.5rem;
+            margin-left: -15px;
+            margin-right: -15px;
+            padding: 0 15px;
+        }
+        .filter-section .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            justify-content: center;
+        }
+        .filter-section .btn-primary {
+            background: var(--text);
+            border-color: var(--text);
+            color: var(--surface);
+            font-size: 0.8rem;
+            font-weight: 500;
+            letter-spacing: 0.04em;
+            padding: 0.35rem 1.1rem;
+            border-radius: 100px !important;
+        }
+        .filter-section .btn-primary:hover { background: #d0cdc8; border-color: #d0cdc8; }
+        .filter-section .btn-outline-primary {
+            border-color: var(--border);
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            font-weight: 300;
+            letter-spacing: 0.04em;
+            padding: 0.35rem 1.1rem;
+            border-radius: 100px !important;
+            transition: all 0.2s;
+        }
+        .filter-section .btn-outline-primary:hover,
+        .filter-section .btn-outline-primary.active {
+            background-color: var(--surface-3);
+            border-color: var(--text-muted);
+            color: var(--text);
+        }
+        @media (max-width: 576px) {
+            .filter-section .btn-outline-primary,
+            .filter-section .btn-primary {
+                font-size: 0.75rem;
+                padding: 0.3rem 0.85rem;
+                flex: 1 1 auto;
+                min-width: 75px;
+            }
+        }
+
+        /* ── SKELETON LOADING ── */
+        .skeleton {
+            background: var(--surface-2);
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+        .skeleton::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.04) 50%, transparent 100%);
+            animation: shimmer 1.4s infinite;
+        }
+        @keyframes shimmer {
+            from { transform: translateX(-100%); }
+            to   { transform: translateX(100%); }
+        }
+        .skeleton-img { height: 200px; background: var(--surface-3); }
+        @media (min-width: 576px) { .skeleton-img { height: 250px; } }
+        .skeleton-body { padding: 0.9rem 1rem; }
+        .skeleton-line { height: 12px; background: var(--surface-3); border-radius: 4px; margin-bottom: 8px; }
+        .skeleton-line.short { width: 60%; }
+
+        /* ── PHOTO CARDS ── */
         .photo-card {
-            background: #1e1e1e;
+            background: var(--surface-2);
             border: none;
-            border-radius: 12px;
-            transition: transform 0.3s;
+            border-radius: 10px;
+            transition: transform 0.3s cubic-bezier(0.4,0,0.2,1), box-shadow 0.3s ease;
             overflow: hidden;
             position: relative;
             cursor: pointer;
             -webkit-tap-highlight-color: transparent;
             touch-action: manipulation;
+            -webkit-user-select: none;
+            user-select: none;
         }
-        .photo-card:hover { 
-            transform: scale(1.02); 
-            box-shadow: 0 10px 20px rgba(0,0,0,0.5); 
+        .photo-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
         }
-        .card-img-top { 
-            object-fit: cover; 
+        .card-img-top {
+            object-fit: cover;
             height: 200px;
             width: 100%;
+            display: block;
+            transition: transform 0.5s cubic-bezier(0.4,0,0.2,1);
+            pointer-events: none;
+            -webkit-user-select: none;
+            user-select: none;
         }
-        @media (min-width: 576px) {
-            .card-img-top { height: 250px; }
+        .photo-card:hover .card-img-top { transform: scale(1.04); }
+        @media (min-width: 576px) { .card-img-top { height: 250px; } }
+
+        .img-protect {
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 200px;
+            z-index: 5;
+            background: transparent;
         }
-        .badge-sony { 
-            background-color: #3b82f6; 
+        @media (min-width: 576px) { .img-protect { height: 250px; } }
+
+        .badge-category {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(0,0,0,0.55);
+            color: var(--gold);
+            font-size: 0.65rem;
             font-weight: 500;
-            font-size: 0.75rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            padding: 4px 10px;
+            border-radius: 3px;
+            border: 1px solid rgba(200,169,110,0.25);
+            backdrop-filter: blur(4px);
+            z-index: 6;
         }
-        .badge-category { 
-            position: absolute; 
-            top: 10px; 
-            left: 10px; 
-            background: rgba(0,0,0,0.7); 
-            color: #fff; 
-            font-size: 0.7rem; 
-            padding: 4px 8px; 
-            border-radius: 4px; 
-            border: 1px solid #444; 
+        .card-body { background: var(--surface-2); padding: 0.9rem 1rem; }
+        .card-title {
+            font-family: 'Cormorant Garamond', serif !important;
+            font-size: 1.05rem !important;
+            font-weight: 400 !important;
+            color: var(--text) !important;
+            letter-spacing: 0.01em;
+            line-height: 1.3;
         }
-        .exif-text { 
-            font-size: 0.85rem; 
-            color: #aaa; 
+        .exif-text { font-size: 0.78rem; color: var(--text-muted); }
+        .exif-text .text-white { color: var(--text) !important; font-weight: 400; }
+        .badge-sony {
+            background-color: rgba(200,169,110,0.15) !important;
+            color: var(--gold) !important;
+            border: 1px solid rgba(200,169,110,0.25);
+            font-weight: 500;
+            font-size: 0.72rem;
+            letter-spacing: 0.06em;
+            padding: 3px 8px;
+            border-radius: 3px;
         }
-        .admin-controls { 
-            background: #252525; 
-            border-radius: 8px; 
-            padding: 15px; 
-            margin-bottom: 30px; 
-            border: 1px dashed #444; 
+        .card-body .form-control-sm {
+            background: var(--surface-3) !important;
+            border-color: var(--border) !important;
+            color: var(--text) !important;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.78rem;
+            border-radius: 5px;
         }
-        .admin-controls h4 {
-            font-size: clamp(1rem, 3vw, 1.5rem);
+        .card-body .form-control-sm:focus { border-color: var(--gold) !important; box-shadow: none; }
+        .card-body .form-select-sm {
+            background: var(--surface-3) !important;
+            border-color: var(--border) !important;
+            color: var(--text) !important;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.78rem;
+            border-radius: 5px;
         }
-        .filter-section { 
-            margin-bottom: 40px; 
-            margin-left: -15px;
-            margin-right: -15px;
-            padding: 0 15px;
+        .card-body .btn-success {
+            background: #2a5c3a; border-color: #2a5c3a;
+            font-size: 0.75rem; padding: 0.25rem 0.6rem; border-radius: 5px; transition: all 0.2s;
         }
-        .btn-group {
+        .card-body .btn-success:hover { background: #366b48; border-color: #366b48; }
+        .card-body .btn-link.text-danger { color: #c06060 !important; font-size: 0.75rem; }
+        .card-body .btn-link.text-danger:hover { color: #e08080 !important; }
+
+        /* ── GALLERY FADE ── */
+        #photoGallery { transition: opacity 0.25s ease; }
+        #photoGallery.fading { opacity: 0; }
+
+        /* ── MODAL ── */
+        .modal-content {
+            border-radius: 14px;
+            overflow: hidden;
+            background: var(--surface-2) !important;
+            border: 1px solid var(--border) !important;
+        }
+        .modal-image-container {
+            background-color: #000;
             display: flex;
-            flex-wrap: wrap;
-            gap: 0.5rem;
+            align-items: center;
             justify-content: center;
+            min-height: 300px;
+            position: relative;
         }
-        .btn-outline-primary { 
-            border-color: #3b82f6; 
-            color: #3b82f6;
-            font-size: 0.875rem;
-            padding: 0.4rem 0.8rem;
+        @media (min-width: 992px) { .modal-image-container { min-height: 400px; } }
+        #modalImg {
+            pointer-events: none;
+            -webkit-user-select: none;
+            user-select: none;
         }
-        @media (max-width: 576px) {
-            .btn-outline-primary {
-                font-size: 0.75rem;
-                padding: 0.3rem 0.6rem;
-                flex: 1 1 auto;
-                min-width: 80px;
-            }
-        }
-        .btn-outline-primary:hover, 
-        .btn-outline-primary.active { 
-            background-color: #3b82f6; 
-            color: white; 
-            border-color: #3b82f6;
+        .modal-img-protect {
+            position: absolute;
+            inset: 0;
+            z-index: 5;
+            background: transparent;
         }
 
-        /* Modal Styling */
-        .modal-content { 
-            border-radius: 15px; 
-            overflow: hidden; 
+        /* Prev / Next arrows */
+        .modal-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 10;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.55);
+            border: 1px solid rgba(255,255,255,0.12);
+            color: #fff;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.2s;
+            backdrop-filter: blur(4px);
         }
-        .modal-image-container { 
-            background-color: #000; 
-            display: flex; 
-            align-items: center; 
-            justify-content: center; 
-            min-height: 300px;
+        .modal-nav:hover { background: rgba(0,0,0,0.8); }
+        .modal-nav-prev { left: 10px; }
+        .modal-nav-next { right: 10px; }
+        .modal-nav:disabled { opacity: 0.25; cursor: default; }
+
+        /* Photo counter */
+        .modal-counter {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            font-size: 11px;
+            letter-spacing: 0.1em;
+            color: rgba(255,255,255,0.5);
+            background: rgba(0,0,0,0.4);
+            padding: 3px 10px;
+            border-radius: 20px;
         }
-        @media (min-width: 992px) {
-            .modal-image-container { min-height: 400px; }
-        }
-        .detail-panel { 
-            background-color: #1a1a1a; 
-            padding: 20px;
+
+        .detail-panel {
+            background-color: var(--surface-2);
+            padding: 1.5rem;
             overflow-y: auto;
             max-height: 90vh;
+            border-left: 1px solid var(--border);
         }
-        @media (min-width: 992px) {
-            .detail-panel { padding: 30px; }
+        @media (min-width: 992px) { .detail-panel { padding: 2rem; } }
+        #modalTitleText {
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 400;
+            font-size: 1.4rem !important;
+            color: var(--text) !important;
+            line-height: 1.2;
         }
-        .modal-dialog {
-            max-width: 95vw;
+        #modalCategoryText { font-size: 0.65rem !important; font-weight: 500 !important; letter-spacing: 0.18em !important; text-transform: uppercase; }
+        .exif-data h6 { font-size: 0.65rem !important; letter-spacing: 0.2em !important; color: var(--text-ghost) !important; font-weight: 500 !important; }
+        .exif-data .d-flex { color: var(--text-muted); font-size: 0.85rem; }
+        .exif-data .text-white { color: var(--text) !important; font-weight: 400 !important; }
+        .exif-data .border-secondary { border-color: var(--border) !important; }
+        .btn-close-white { opacity: 0.5; transition: opacity 0.2s; }
+        .btn-close-white:hover { opacity: 1; }
+        .modal-dialog { max-width: 95vw; }
+        @media (min-width: 1200px) { .modal-dialog { max-width: 90vw; } }
+
+        /* ── TOAST ── */
+        .toast-container {
+            position: fixed;
+            top: 1.25rem;
+            right: 1.25rem;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
         }
-        @media (min-width: 1200px) {
-            .modal-dialog { max-width: 90vw; }
+        .toast-item {
+            padding: 0.75rem 1.25rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 400;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            animation: toastIn 0.3s ease;
+            min-width: 240px;
+            max-width: 340px;
         }
-        
-        /* Form responsiveness */
-        .form-control, .form-select {
-            font-size: 1rem;
+        .toast-item.success { background: #1e3a28; border: 1px solid #2a5c3a; color: #7ecf9a; }
+        .toast-item.error   { background: #3a1a1a; border: 1px solid #7a3a3a; color: #e08080; }
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to   { opacity: 1; transform: translateX(0); }
         }
-        @media (max-width: 768px) {
-            .form-control, .form-select {
-                font-size: 16px; /* Prevents zoom on iOS */
-            }
+        @keyframes toastOut {
+            from { opacity: 1; transform: translateX(0); }
+            to   { opacity: 0; transform: translateX(20px); }
         }
 
-        /* Container padding */
-        .container {
-            padding-left: 1rem;
-            padding-right: 1rem;
+        /* ── FOOTER ── */
+        footer .btn-outline-light {
+            border-color: var(--border); color: var(--text-muted);
+            font-size: 0.78rem; font-weight: 400; letter-spacing: 0.08em;
+            padding: 0.4rem 1rem; transition: all 0.2s;
         }
-        @media (min-width: 576px) {
-            .container {
-                padding-left: 1.5rem;
-                padding-right: 1.5rem;
-            }
-        }
+        footer .btn-outline-light:hover { background: var(--surface-3); border-color: var(--text-muted); color: var(--text); }
+        footer .border-top { border-color: var(--border) !important; }
 
-        /* Grid responsiveness */
-        .row {
-            margin-left: -0.5rem;
-            margin-right: -0.5rem;
-        }
-        .col {
-            padding-left: 0.5rem;
-            padding-right: 0.5rem;
-        }
-        @media (min-width: 768px) {
-            .row {
-                margin-left: -1rem;
-                margin-right: -1rem;
-            }
-            .col {
-                padding-left: 1rem;
-                padding-right: 1rem;
-            }
-        }
+        /* ── RESPONSIVE ── */
+        .form-control, .form-select { font-size: 1rem; }
+        @media (max-width: 768px) { .form-control, .form-select { font-size: 16px; } }
+        .container { padding-left: 1rem; padding-right: 1rem; }
+        @media (min-width: 576px) { .container { padding-left: 1.5rem; padding-right: 1.5rem; } }
+        .row { margin-left: -0.5rem; margin-right: -0.5rem; }
+        .col { padding-left: 0.5rem; padding-right: 0.5rem; }
+        @media (min-width: 768px) { .row { margin-left: -1rem; margin-right: -1rem; } .col { padding-left: 1rem; padding-right: 1rem; } }
+        @media (max-width: 576px) { button, a.btn { padding: 0.5rem 1rem; font-size: 0.875rem; } .card-body { padding: 0.75rem; } .admin-controls { padding: 1rem; } }
+        @media (orientation: landscape) and (max-height: 500px) { .card-img-top { height: 150px; } .modal-image-container { min-height: 200px; } }
 
-        /* Touch-friendly adjustments */
-        @media (max-width: 576px) {
-            button, a.btn {
-                padding: 0.5rem 1rem;
-                font-size: 0.875rem;
-            }
-            .card-body {
-                padding: 0.75rem;
-            }
-            .admin-controls {
-                padding: 1rem;
-            }
-        }
+        /* ── ANIMATIONS ── */
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+        #photoGallery .col { animation: fadeUp 0.4s ease both; }
+        #photoGallery .col:nth-child(1) { animation-delay: 0.05s; }
+        #photoGallery .col:nth-child(2) { animation-delay: 0.10s; }
+        #photoGallery .col:nth-child(3) { animation-delay: 0.15s; }
+        #photoGallery .col:nth-child(4) { animation-delay: 0.20s; }
+        #photoGallery .col:nth-child(5) { animation-delay: 0.25s; }
+        #photoGallery .col:nth-child(6) { animation-delay: 0.30s; }
 
-        /* Landscape mode adjustments */
-        @media (orientation: landscape) and (max-height: 500px) {
-            .card-img-top { height: 150px; }
-            .modal-image-container { min-height: 200px; }
-        }
+        /* ── PHOTO PROTECTION ── */
+        .card-img-top, #modalImg { -webkit-user-select: none; user-select: none; pointer-events: none; }
+        .photo-card, .modal-image-container { -webkit-user-select: none; user-select: none; }
+
+        /* ── SECRET LOGIN HIDDEN ── */
+        #owner-login { display: none; }
     </style>
 </head>
 <body>
 
+<!-- Toast container — Thymeleaf flash messages -->
+<div class="toast-container" id="toastContainer">
+    <div th:if="${toastMsg}" th:class="'toast-item ' + ${toastType}" id="serverToast">
+        <span th:text="${toastType == 'success'} ? '✓' : '✕'"></span>
+        <span th:text="${toastMsg}"></span>
+    </div>
+</div>
+
 <nav class="navbar navbar-dark sticky-top mb-4">
     <div class="container-fluid d-flex justify-content-between align-items-center px-2 px-sm-3">
-        <a class="navbar-brand fw-bold" href="/">📸 June Chrysler <span id="mangyao-trigger" onclick="countClick()" style="cursor: pointer;">Mangyao</span></a>
+        <div class="navbar-brand fw-bold" style="display:flex;align-items:center;gap:8px;">
+            <a sec:authorize="isAnonymous()" th:href="@{/login}" style="display:flex;align-items:center;color:inherit;text-decoration:none;" title="Owner login">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="opacity:0.75;flex-shrink:0;" aria-hidden="true">
+                    <path d="M9 3H15L17 6H21C21.5523 6 22 6.44772 22 7V19C22 19.5523 21.5523 20 21 20H3C2.44772 20 2 19.5523 2 19V7C2 6.44772 2.44772 6 3 6H7L9 3Z" stroke="#c8a96e" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="12" cy="13" r="3.5" stroke="#c8a96e" stroke-width="1.25"/>
+                </svg>
+            </a>
+            <a sec:authorize="isAuthenticated()" href="/" onclick="window.location.reload();return false;" style="display:flex;align-items:center;color:inherit;text-decoration:none;" title="Refresh gallery">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="opacity:0.75;flex-shrink:0;" aria-hidden="true">
+                    <path d="M9 3H15L17 6H21C21.5523 6 22 6.44772 22 7V19C22 19.5523 21.5523 20 21 20H3C2.44772 20 2 19.5523 2 19V7C2 6.44772 2.44772 6 3 6H7L9 3Z" stroke="#c8a96e" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="12" cy="13" r="3.5" stroke="#c8a96e" stroke-width="1.25"/>
+                </svg>
+            </a>
+            <a href="/" style="color:inherit;text-decoration:none;">June Chrysler Mangyao</a>
+        </div>
         <div class="d-flex gap-2">
             <a sec:authorize="isAnonymous()" th:href="@{/login}" class="btn btn-outline-light btn-sm" id="owner-login">Owner Login</a>
             <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post" style="display: inline;">
@@ -220,15 +544,20 @@
 <div class="container">
 
     <div sec:authorize="hasRole('ADMIN')" class="admin-controls">
-        <h4 class="mb-3 text-white">Owner Dashboard: Upload Photo</h4>
-        <form th:action="@{/upload}" method="post" enctype="multipart/form-data" class="row g-2 g-sm-3 align-items-sm-end">
+        <h4 class="mb-3">Owner Dashboard: Upload Photo</h4>
+        <form th:action="@{/upload}" method="post" enctype="multipart/form-data" class="row g-2 g-sm-3 align-items-sm-end" id="uploadForm">
             <div class="col-12 col-sm-6 col-md-4">
-                <label class="form-label text-secondary small">Image File</label>
-                <input type="file" name="file" class="form-control form-control-sm form-control-sm-md bg-dark text-white border-secondary" accept="image/jpeg" required>
+                <label class="form-label">Image File</label>
+                <div class="drop-zone" id="dropZone">
+                    <input type="file" name="file" id="fileInput" accept="image/jpeg" required>
+                    <div class="drop-zone-icon">📂</div>
+                    <div class="drop-zone-text">Drop photo here or click to browse</div>
+                    <div class="drop-zone-filename" id="dropZoneFilename"></div>
+                </div>
             </div>
             <div class="col-12 col-sm-6 col-md-3">
-                <label class="form-label text-secondary small">Category</label>
-                <select name="categoryName" class="form-select form-select-sm form-select-sm-md bg-dark text-white border-secondary" required>
+                <label class="form-label">Category</label>
+                <select name="categoryName" class="form-select form-select-sm" required>
                     <option value="" disabled selected>Choose...</option>
                     <option value="Street">Street</option>
                     <option value="Portrait">Portrait</option>
@@ -254,9 +583,22 @@
         </div>
     </div>
 
-    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-3 g-md-4" id="photoGallery">
+    <!-- Skeleton placeholders shown while page loads -->
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-3 g-md-4" id="skeletonGallery">
+        <div class="col" th:each="i : ${#numbers.sequence(1, 6)}">
+            <div class="skeleton">
+                <div class="skeleton-img"></div>
+                <div class="skeleton-body">
+                    <div class="skeleton-line"></div>
+                    <div class="skeleton-line short"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-3 g-md-4" id="photoGallery" style="display:none;">
         <div class="col" th:each="photo : ${photos}">
-            <div class="card photo-card h-100" th:onclick="'openPhotoModal(' + ${photo.id} + ')'" 
+            <div class="card photo-card h-100" th:onclick="'openPhotoModal(' + ${photo.id} + ')'"
                  th:data-photo-id="${photo.id}"
                  th:data-file-name="${photo.fileName}"
                  th:data-title="${photo.title}"
@@ -265,25 +607,37 @@
                  th:data-shutter-speed="${photo.shutterSpeed}"
                  th:data-iso="${photo.iso}"
                  th:data-focal-length="${photo.focalLength}"
-                 th:data-date-taken="${photo.dateTaken}">
+                 th:data-camera-model="${photo.cameraModel}"
+                 th:data-lens-model="${photo.lensModel}">
                 <div class="badge-category" th:text="${photo.category != null ? photo.category : 'General'}">Category</div>
-
-                <img th:src="@{'/photo/' + ${photo.id}}" class="card-img-top" th:alt="${photo.fileName}">
+                <div class="img-protect"></div>
+                <img th:src="@{'/photo/' + ${photo.id}}" class="card-img-top" th:alt="${photo.fileName}" draggable="false" oncontextmenu="return false;">
 
                 <div class="card-body">
                     <h5 class="card-title text-white fs-6" th:text="${photo.title != null ? photo.title : photo.fileName}"></h5>
 
                     <div sec:authorize="hasRole('ADMIN')" class="mt-2 mb-2">
-                    <form th:action="@{'/edit/' + ${photo.id}}" method="post" class="d-flex gap-2 mb-2 flex-column flex-sm-row" 
-                        onclick="event.stopPropagation();">
-                        <input type="text" name="title" class="form-control form-control-sm bg-dark text-white border-secondary" placeholder="Set Title...">
-                        <button type="submit" class="btn btn-success btn-sm">Save</button>
-                    </form>
-                    <a th:href="@{'/delete/' + ${photo.id}}" class="btn btn-link text-danger btn-sm p-0 text-decoration-none d-block" 
-                    onclick="event.stopPropagation(); return confirm('Delete this photo?')">🗑 Remove Photo</a>
-                </div>
+                        <form th:action="@{'/edit/' + ${photo.id}}" method="post" class="mb-2" onclick="event.stopPropagation();">
+                            <div class="d-flex gap-2 mb-1 flex-column flex-sm-row">
+                                <input type="text" name="title" class="form-control form-control-sm" placeholder="Set Title...">
+                                <button type="submit" class="btn btn-success btn-sm">Save</button>
+                            </div>
+                            <select name="categoryName" class="form-select form-select-sm mt-1">
+                                <option value="" disabled selected>Change category...</option>
+                                <option value="Street">Street</option>
+                                <option value="Portrait">Portrait</option>
+                                <option value="Wildlife">Wildlife</option>
+                                <option value="Landscape">Landscape</option>
+                                <option value="Festival">Festival</option>
+                            </select>
+                            <input type="text" name="cameraModel" class="form-control form-control-sm mt-1" placeholder="Camera (e.g. Sony A7III)">
+                            <input type="text" name="lensModel" class="form-control form-control-sm mt-1" placeholder="Lens (e.g. 85mm f/1.4)">
+                        </form>
+                        <a th:href="@{'/delete/' + ${photo.id}}" class="btn btn-link text-danger btn-sm p-0 text-decoration-none d-block"
+                           onclick="event.stopPropagation(); return confirm('Delete this photo?')">🗑 Remove Photo</a>
+                    </div>
 
-                    <hr style="border-color: #444; margin: 0.5rem 0;">
+                    <hr style="border-color: #333; margin: 0.5rem 0;">
                     <div class="exif-text">
                         <div class="d-flex justify-content-between mb-1 flex-wrap">
                             <span>Aperture</span>
@@ -304,43 +658,42 @@
     </div>
 </div>
 
+<!-- Modal -->
 <div class="modal fade" id="photoModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-fullscreen-sm-down modal-dialog-centered">
         <div class="modal-content bg-dark border-secondary">
             <div class="modal-body p-0">
                 <div class="row g-0">
                     <div class="col-12 col-lg-8 modal-image-container">
-                        <img id="modalImg" src="" class="img-fluid" style="max-height: 90vh;">
+                        <button class="modal-nav modal-nav-prev" id="modalPrev" onclick="navigateModal(-1)" aria-label="Previous photo">&#8592;</button>
+                        <button class="modal-nav modal-nav-next" id="modalNext" onclick="navigateModal(1)" aria-label="Next photo">&#8594;</button>
+                        <div class="modal-img-protect"></div>
+                        <img id="modalImg" src="" class="img-fluid" style="max-height: 90vh;" draggable="false" oncontextmenu="return false;">
+                        <div class="modal-counter" id="modalCounter"></div>
                     </div>
                     <div class="col-12 col-lg-4 detail-panel border-top border-lg-start border-lg-top-0 border-secondary">
                         <button type="button" class="btn-close btn-close-white float-end" data-bs-dismiss="modal" aria-label="Close"></button>
-                        <h2 id="modalTitleText" class="text-white mt-2 mt-lg-4 fs-5 fs-lg-6">Title</h2>
+                        <h2 id="modalTitleText" class="text-white mt-2 mt-lg-4 fs-5">Title</h2>
                         <p id="modalCategoryText" class="badge badge-sony mb-3">Category</p>
-
                         <div class="exif-data mt-3 mt-lg-4">
                             <h6 class="text-secondary text-uppercase small fw-bold">Camera Settings</h6>
                             <div class="d-flex justify-content-between py-2 border-bottom border-secondary">
-                                <span>Aperture</span>
-                                <span id="modalAperture" class="text-white fw-bold"></span>
+                                <span>Aperture</span><span id="modalAperture" class="text-white fw-bold"></span>
                             </div>
                             <div class="d-flex justify-content-between py-2 border-bottom border-secondary">
-                                <span>Shutter Speed</span>
-                                <span id="modalShutter" class="text-white fw-bold"></span>
+                                <span>Shutter Speed</span><span id="modalShutter" class="text-white fw-bold"></span>
                             </div>
                             <div class="d-flex justify-content-between py-2 border-bottom border-secondary">
-                                <span>ISO</span>
-                                <span id="modalIso" class="text-white fw-bold"></span>
+                                <span>ISO</span><span id="modalIso" class="text-white fw-bold"></span>
                             </div>
                             <div class="d-flex justify-content-between py-2 border-bottom border-secondary">
-                                <span>Focal Length</span>
-                                <span id="modalFocal" class="text-white fw-bold"></span>
+                                <span>Focal Length</span><span id="modalFocal" class="text-white fw-bold"></span>
+                            </div>
+                            <div class="d-flex justify-content-between py-2 border-bottom border-secondary">
+                                <span>Camera</span><span id="modalCamera" class="text-white fw-bold"></span>
                             </div>
                             <div class="d-flex justify-content-between py-2">
-                                <span>Date Taken</span>
-                                <div>
-                                    <div id="modalDateTaken" class="text-white fw-bold"></div>
-                                    <div id="modalTimeTaken" class="text-white fw-bold small"></div>
-                                </div>
+                                <span>Lens</span><span id="modalLens" class="text-white fw-bold"></span>
                             </div>
                         </div>
                     </div>
@@ -354,74 +707,174 @@
 <script th:inline="javascript">
     const category = /*[[${category}]]*/ null;
 
+    // ── SKELETON → GALLERY ──
+    window.addEventListener('load', function() {
+        document.getElementById('skeletonGallery').style.display = 'none';
+        const gallery = document.getElementById('photoGallery');
+        gallery.style.display = '';
+        gallery.style.opacity = '0';
+        setTimeout(function() {
+            gallery.style.transition = 'opacity 0.4s ease';
+            gallery.style.opacity = '1';
+        }, 50);
+    });
+
+    // ── SMOOTH FILTER NAVIGATION ──
+    document.querySelectorAll('.filter-section a').forEach(function(link) {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            var href = this.href;
+            var gallery = document.getElementById('photoGallery');
+            gallery.classList.add('fading');
+            setTimeout(function() { window.location.href = href; }, 220);
+        });
+    });
+
+    // ── MODAL DATA ──
+    var allPhotos = [];
+    var currentModalIndex = 0;
+
+    function buildPhotoList() {
+        allPhotos = Array.from(document.querySelectorAll('[data-photo-id]')).map(function(el) {
+            return {
+                id: parseInt(el.dataset.photoId),
+                fileName: el.dataset.fileName,
+                title: el.dataset.title,
+                category: el.dataset.category,
+                aperture: el.dataset.aperture,
+                shutterSpeed: el.dataset.shutterSpeed,
+                iso: el.dataset.iso,
+                focalLength: el.dataset.focalLength,
+                cameraModel: el.dataset.cameraModel,
+                lensModel: el.dataset.lensModel
+            };
+        });
+    }
+
+    function populateModal(photo, index) {
+        document.getElementById('modalImg').src = '/photo/' + photo.id;
+        document.getElementById('modalTitleText').innerText = photo.title || photo.fileName;
+        document.getElementById('modalCategoryText').innerText = photo.category || 'General';
+        document.getElementById('modalAperture').innerText = photo.aperture;
+        document.getElementById('modalShutter').innerText = photo.shutterSpeed;
+        document.getElementById('modalIso').innerText = photo.iso;
+        document.getElementById('modalFocal').innerText = photo.focalLength || 'N/A';
+        document.getElementById('modalCamera').innerText = photo.cameraModel || 'N/A';
+        document.getElementById('modalLens').innerText = photo.lensModel || 'N/A';
+        document.getElementById('modalCounter').innerText = (index + 1) + ' / ' + allPhotos.length;
+
+        document.getElementById('modalPrev').disabled = index === 0;
+        document.getElementById('modalNext').disabled = index === allPhotos.length - 1;
+    }
+
     function openPhotoModal(photoId) {
-        const allPhotos = Array.from(document.querySelectorAll('[data-photo-id]')).map(el => ({
-            id: parseInt(el.dataset.photoId),
-            fileName: el.dataset.fileName,
-            title: el.dataset.title,
-            category: el.dataset.category,
-            aperture: el.dataset.aperture,
-            shutterSpeed: el.dataset.shutterSpeed,
-            iso: el.dataset.iso,
-            focalLength: el.dataset.focalLength,
-            dateTaken: el.dataset.dateTaken
-        }));
+        buildPhotoList();
+        var index = allPhotos.findIndex(function(p) { return p.id === photoId; });
+        if (index === -1) return;
+        currentModalIndex = index;
+        populateModal(allPhotos[index], index);
+        var myModal = new bootstrap.Modal(document.getElementById('photoModal'));
+        myModal.show();
+    }
 
-        const photo = allPhotos.find(p => p.id === photoId);
+    function navigateModal(direction) {
+        var newIndex = currentModalIndex + direction;
+        if (newIndex < 0 || newIndex >= allPhotos.length) return;
+        currentModalIndex = newIndex;
+        // Fade image out then in
+        var img = document.getElementById('modalImg');
+        img.style.opacity = '0';
+        img.style.transition = 'opacity 0.15s ease';
+        setTimeout(function() {
+            populateModal(allPhotos[currentModalIndex], currentModalIndex);
+            img.style.opacity = '1';
+        }, 150);
+    }
 
-        if (photo) {
-            document.getElementById('modalImg').src = '/photo/' + photo.id;
-            document.getElementById('modalTitleText').innerText = photo.title || photo.fileName;
-            document.getElementById('modalCategoryText').innerText = photo.category || 'General';
-            document.getElementById('modalAperture').innerText = photo.aperture;
-            document.getElementById('modalShutter').innerText = photo.shutterSpeed;
-            document.getElementById('modalIso').innerText = photo.iso;
-            document.getElementById('modalFocal').innerText = photo.focalLength || 'N/A';
-            
-            // Format date and time
-            if (photo.dateTaken && photo.dateTaken !== 'N/A') {
-                const parts = photo.dateTaken.split(' ');
-                const dateParts = parts[0].split(':');
-                const timeParts = parts[1] ? parts[1].split(':') : [];
-                
-                if (dateParts.length === 3) {
-                    const year = dateParts[0].slice(-2);
-                    const month = dateParts[1];
-                    const day = dateParts[2];
-                    document.getElementById('modalDateTaken').innerText = month + '/' + day + '/' + year;
-                }
-                
-                if (timeParts.length === 3) {
-                    let hours = parseInt(timeParts[0]);
-                    const minutes = timeParts[1];
-                    const ampm = hours >= 12 ? 'PM' : 'AM';
-                    hours = hours % 12 || 12;
-                    const formattedHours = hours < 10 ? '0' + hours : hours;
-                    document.getElementById('modalTimeTaken').innerText = formattedHours + ':' + minutes + ' ' + ampm;
-                } else {
-                    document.getElementById('modalTimeTaken').innerText = 'N/A';
-                }
-            } else {
-                document.getElementById('modalDateTaken').innerText = 'N/A';
-                document.getElementById('modalTimeTaken').innerText = '';
+    // Keyboard arrow navigation
+    document.addEventListener('keydown', function(e) {
+        var modal = document.getElementById('photoModal');
+        if (!modal.classList.contains('show')) return;
+        if (e.key === 'ArrowLeft') navigateModal(-1);
+        if (e.key === 'ArrowRight') navigateModal(1);
+    });
+
+    // ── DRAG & DROP ──
+    var dropZone = document.getElementById('dropZone');
+    var fileInput = document.getElementById('fileInput');
+    if (dropZone && fileInput) {
+        dropZone.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            dropZone.classList.add('dragover');
+        });
+        dropZone.addEventListener('dragleave', function() {
+            dropZone.classList.remove('dragover');
+        });
+        dropZone.addEventListener('drop', function(e) {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            var files = e.dataTransfer.files;
+            if (files.length > 0) {
+                fileInput.files = files;
+                showFilename(files[0].name);
             }
-
-            var myModal = new bootstrap.Modal(document.getElementById('photoModal'));
-            myModal.show();
+        });
+        fileInput.addEventListener('change', function() {
+            if (this.files.length > 0) showFilename(this.files[0].name);
+        });
+        function showFilename(name) {
+            var el = document.getElementById('dropZoneFilename');
+            el.textContent = '📎 ' + name;
+            el.style.display = 'block';
         }
     }
 
-    let clickCount = 0;
-    function countClick() {
-        clickCount++;
-        if (clickCount >= 6) {
-            const loginBtn = document.getElementById('owner-login');
-            if (loginBtn) {
-                loginBtn.style.display = 'inline-block';
-            }
-            clickCount = 0; // Reset counter after revealing
-        }
+    // ── TOAST AUTO-DISMISS ──
+    var serverToast = document.getElementById('serverToast');
+    if (serverToast) {
+        setTimeout(function() {
+            serverToast.style.animation = 'toastOut 0.3s ease forwards';
+            setTimeout(function() { serverToast.remove(); }, 300);
+        }, 3500);
     }
+
+    function showToast(msg, type) {
+        var container = document.getElementById('toastContainer');
+        var el = document.createElement('div');
+        el.className = 'toast-item ' + type;
+        el.innerHTML = (type === 'success' ? '✓ ' : '✕ ') + msg;
+        container.appendChild(el);
+        setTimeout(function() {
+            el.style.animation = 'toastOut 0.3s ease forwards';
+            setTimeout(function() { el.remove(); }, 300);
+        }, 3500);
+    }
+
+    // ── PHOTO PROTECTION ──
+    document.addEventListener('contextmenu', function(e) {
+        if (e.target.tagName === 'IMG') e.preventDefault();
+    });
+    document.addEventListener('dragstart', function(e) {
+        if (e.target.tagName === 'IMG') e.preventDefault();
+    });
+    document.addEventListener('keydown', function(e) {
+        if ((e.ctrlKey || e.metaKey) && ['s','S','u','U'].includes(e.key)) e.preventDefault();
+    });
+    document.addEventListener('keyup', function(e) {
+        if (e.key === 'PrintScreen') {
+            document.body.style.filter = 'blur(20px)';
+            setTimeout(function() { document.body.style.filter = ''; }, 350);
+        }
+    });
+    document.addEventListener('visibilitychange', function() {
+        if (document.hidden) {
+            document.body.style.filter = 'blur(20px)';
+        } else {
+            setTimeout(function() { document.body.style.filter = ''; }, 200);
+        }
+    });
+
+
 </script>
 
 <footer class="mt-5 py-4 border-top border-secondary">

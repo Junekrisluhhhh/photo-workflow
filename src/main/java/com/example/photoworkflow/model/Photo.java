@@ -18,8 +18,10 @@ public class Photo {
     private Integer iso;
     private String focalLength;
     private String dateTaken;
+    private String cameraModel;
+    private String lensModel;
 
-    // Cloudinary fields instead of byte array
-    private String cloudinaryUrl;
-    private String cloudinaryPublicId;
+    // Image location fields (local path or external URL)
+    private String imageUrl;
+    private String imagePublicId;
 }

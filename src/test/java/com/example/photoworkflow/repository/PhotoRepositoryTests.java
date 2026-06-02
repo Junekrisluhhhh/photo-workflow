@@ -146,20 +146,20 @@ class PhotoRepositoryTests {
     }
 
     @Test
-    void testPhotoWithCloudinaryData() {
-        // ARRANGE: Create photo with Cloudinary data
-        String cloudinaryUrl = "https://res.cloudinary.com/test/image/upload/v1234567890/photo-workflow/Street/test.jpg";
+    void testPhotoWithImageData() {
+        // ARRANGE: Create photo with image metadata
+        String imageUrl = "https://example.com/test/image.jpg";
         String publicId = "photo-workflow/Street/test_1234567890_test.jpg";
-        streetPhoto.setCloudinaryUrl(cloudinaryUrl);
-        streetPhoto.setCloudinaryPublicId(publicId);
+        streetPhoto.setImageUrl(imageUrl);
+        streetPhoto.setImagePublicId(publicId);
 
         // ACT: Save and retrieve
         Photo saved = photoRepository.save(streetPhoto);
         Optional<Photo> retrieved = photoRepository.findById(saved.getId());
 
-        // ASSERT: Verify Cloudinary data is persisted
+        // ASSERT: Verify image metadata is persisted
         assertTrue(retrieved.isPresent());
-        assertEquals(cloudinaryUrl, retrieved.get().getCloudinaryUrl());
-        assertEquals(publicId, retrieved.get().getCloudinaryPublicId());
+        assertEquals(imageUrl, retrieved.get().getImageUrl());
+        assertEquals(publicId, retrieved.get().getImagePublicId());
     }
 }

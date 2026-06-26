@@ -21,6 +21,9 @@ public class Photo {
     private String cameraModel;
     private String lensModel;
 
+    @Column(length = 1000)
+    private String description;
+
     // Image location fields (local path or external URL)
     private String imageUrl;
     private String imagePublicId;

@@ -228,19 +228,15 @@ public class PhotoController {
     public String updatePhoto(@PathVariable Long id,
                               @RequestParam("title") String title,
                               @RequestParam(value = "categoryName", required = false) String categoryName,
-                              @RequestParam(value = "cameraModel", required = false) String cameraModel,
-                              @RequestParam(value = "lensModel", required = false) String lensModel,
+                              @RequestParam(value = "description", required = false) String description,
                               RedirectAttributes redirectAttributes) {
         Photo photo = photoRepository.findById(id).orElseThrow();
         photo.setTitle(title);
         if (categoryName != null && !categoryName.isEmpty()) {
             photo.setCategory(categoryName);
         }
-        if (cameraModel != null && !cameraModel.isEmpty()) {
-            photo.setCameraModel(cameraModel);
-        }
-        if (lensModel != null && !lensModel.isEmpty()) {
-            photo.setLensModel(lensModel);
+        if (description != null) {
+            photo.setDescription(description);
         }
         photoRepository.save(photo);
         redirectAttributes.addFlashAttribute("toastMsg", "Photo updated successfully!");

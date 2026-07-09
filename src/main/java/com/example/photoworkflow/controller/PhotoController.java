@@ -259,4 +259,18 @@ public class PhotoController {
         redirectAttributes.addFlashAttribute("toastType", "success");
         return "redirect:/";
     }
+
+    @GetMapping("/login")
+    public String loginPage(Model model) {
+        // Provide a preview image if any photos exist so the login aside can show a sample
+        List<Photo> photos = photoRepository.findAll();
+        if (!photos.isEmpty()) {
+            Photo first = photos.get(0);
+            String preview = first.getImageUrl();
+            if (preview != null && !preview.isEmpty()) {
+                model.addAttribute("previewUrl", preview);
+            }
+        }
+        return "login";
+    }
 }

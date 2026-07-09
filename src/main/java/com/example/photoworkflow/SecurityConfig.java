@@ -16,14 +16,18 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
-                .csrf(csrf -> csrf.disable())
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/", "/photo/**", "/images/**", "/css/**", "/js/**").permitAll()
-                        .requestMatchers("/upload", "/delete/**", "/edit/**").hasRole("ADMIN")
-                        .anyRequest().authenticated()
-                )
-                .formLogin(login -> login.defaultSuccessUrl("/", true))
-                .logout(logout -> logout.logoutSuccessUrl("/"));
+            .csrf(csrf -> csrf.disable())
+            .authorizeHttpRequests(auth -> auth
+                .requestMatchers("/", "/photo/**", "/images/**", "/css/**", "/js/**", "/login").permitAll()
+                .requestMatchers("/upload", "/delete/**", "/edit/**").hasRole("ADMIN")
+                .anyRequest().authenticated()
+            )
+            .formLogin(login -> login
+                .loginPage("/login")
+                .defaultSuccessUrl("/", true)
+                .permitAll()
+            )
+            .logout(logout -> logout.logoutSuccessUrl("/"));
 
         return http.build();
     }

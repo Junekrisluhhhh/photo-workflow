@@ -10,1055 +10,388 @@
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
     <style>
         :root {
-            --gold: #c8a96e;
-            --gold-dim: rgba(200,169,110,0.15);
-            --surface: #0c0c0b;
-            --surface-2: #141312;
-            --surface-3: #1c1b19;
-            --surface-4: #242321;
-            --border: #2a2926;
-            --border-soft: #1f1e1c;
-            --text: #ece9e3;
-            --text-muted: #8a8680;
-            --text-ghost: #57534e;
+            --bg: #0b0a09;
+            --panel: #151311;
+            --panel-strong: #1f1d1a;
+            --text: #efe8dd;
+            --text-muted: #9c948b;
+            --accent: #c8a96e;
+            --accent-soft: rgba(200,169,110,0.18);
+            --border: rgba(255,255,255,0.08);
         }
-
         * { box-sizing: border-box; }
-        html, body { height: 100%; }
+        html, body { min-height: 100%; }
         body {
-            background-color: var(--surface);
-            color: var(--text);
-            font-family: 'DM Sans', 'Segoe UI', sans-serif;
-            font-weight: 300;
-            overflow-x: hidden;
-            -webkit-font-smoothing: antialiased;
-        }
-        a { text-decoration: none; }
-
-        /* ── NAVBAR ── */
-        .navbar {
-            background-color: rgba(12,12,11,0.85);
-            backdrop-filter: blur(10px);
-            border-bottom: 1px solid var(--border-soft);
-            padding: 1.1rem 0;
-        }
-        .navbar-brand {
-            font-family: 'Cormorant Garamond', serif;
-            font-size: clamp(1.1rem, 3.6vw, 1.3rem);
-            font-weight: 500;
-            letter-spacing: 0.04em;
-            color: var(--text) !important;
-            white-space: nowrap;
-            display: flex;
-            align-items: center;
-            gap: 0.6rem;
-            text-transform: uppercase;
-        }
-        .navbar .btn-outline-light {
-            border-color: var(--border);
-            color: var(--text-muted);
-            font-size: 0.7rem;
-            font-weight: 400;
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
-            padding: 0.4rem 1rem;
-            border-radius: 2px;
-            transition: all 0.2s ease;
-        }
-        .navbar .btn-outline-light:hover {
-            background: var(--surface-3);
-            border-color: var(--text-muted);
-            color: var(--text);
-        }
-        .navbar .btn-outline-danger {
-            font-size: 0.7rem;
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
-            padding: 0.4rem 1rem;
-            border-radius: 2px;
-            border-color: #4a2424;
-            color: #c98888;
-        }
-        .navbar .btn-outline-danger:hover {
-            background: #2a1414;
-            border-color: #6a3030;
-            color: #e0a0a0;
-        }
-
-        /* ── HERO ── */
-        .hero {
-            padding: 5.5rem 0 3.5rem;
-            text-align: center;
-            border-bottom: 1px solid var(--border-soft);
-            margin-bottom: 3rem;
-        }
-        .hero-eyebrow {
-            font-size: 0.7rem;
-            letter-spacing: 0.3em;
-            text-transform: uppercase;
-            color: var(--gold);
-            margin-bottom: 1rem;
-        }
-        .hero-title {
-            font-family: 'Cormorant Garamond', serif;
-            font-weight: 400;
-            font-size: clamp(2.2rem, 7vw, 4rem);
-            line-height: 1.08;
-            color: var(--text);
-            margin-bottom: 1rem;
-        }
-        .hero-title em {
-            font-style: italic;
-            color: var(--gold);
-        }
-        .hero-sub {
-            font-size: 0.95rem;
-            color: var(--text-muted);
-            max-width: 480px;
-            margin: 0 auto;
-            line-height: 1.7;
-            font-weight: 300;
-        }
-
-        /* ── ADMIN CONTROLS ── */
-        .admin-controls {
-            background: var(--surface-2);
-            border-radius: 4px;
-            padding: 1.5rem 1.75rem;
-            margin-bottom: 3rem;
-            border: 1px solid var(--border-soft);
-        }
-        .admin-controls h4 {
-            font-family: 'DM Sans', sans-serif;
-            font-size: clamp(0.78rem, 2.6vw, 0.85rem);
-            font-weight: 500;
-            letter-spacing: 0.16em;
-            text-transform: uppercase;
-            color: var(--gold);
-            margin-bottom: 1.25rem !important;
-        }
-
-        /* ── DRAG & DROP ZONE ── */
-        .drop-zone {
-            border: 1px dashed var(--border);
-            border-radius: 4px;
-            padding: 1.5rem 1rem;
-            text-align: center;
-            cursor: pointer;
-            transition: all 0.2s;
-            background: var(--surface-3);
-            position: relative;
-        }
-        .drop-zone.dragover {
-            border-color: var(--gold);
-            background: rgba(200,169,110,0.06);
-        }
-        .drop-zone input[type="file"] {
-            position: absolute;
-            inset: 0;
-            opacity: 0;
-            cursor: pointer;
-            width: 100%;
-            height: 100%;
-        }
-        .drop-zone-icon { font-size: 1.3rem; margin-bottom: 0.4rem; opacity: 0.45; }
-        .drop-zone-text { font-size: 0.78rem; color: var(--text-muted); letter-spacing: 0.02em; }
-        .drop-zone-filename { font-size: 0.78rem; color: var(--gold); margin-top: 0.4rem; display: none; }
-
-        .admin-controls .form-control,
-        .admin-controls .form-select {
-            background: var(--surface-3) !important;
-            border-color: var(--border) !important;
-            color: var(--text) !important;
-            font-family: 'DM Sans', sans-serif;
-            font-size: 0.85rem;
-            border-radius: 3px;
-            transition: border-color 0.2s;
-        }
-        .admin-controls .form-control:focus,
-        .admin-controls .form-select:focus {
-            border-color: var(--gold) !important;
-            box-shadow: 0 0 0 2px rgba(200,169,110,0.12);
-        }
-        .admin-controls .form-control option,
-        .admin-controls .form-select option { background: var(--surface-3); }
-        .admin-controls .btn-primary {
-            background: var(--gold);
-            border-color: var(--gold);
-            color: #15140f;
-            font-size: 0.75rem;
-            font-weight: 600;
-            letter-spacing: 0.1em;
-            text-transform: uppercase;
-            border-radius: 3px;
-            padding: 0.5rem 1.4rem;
-            transition: all 0.2s;
-        }
-        .admin-controls .btn-primary:hover { background: #d8bb82; border-color: #d8bb82; }
-        .form-label {
-            color: var(--text-ghost) !important;
-            font-size: 0.68rem !important;
-            letter-spacing: 0.14em;
-            text-transform: uppercase;
-        }
-
-        /* ── FILTER SECTION ── */
-        .filter-section {
-            margin-bottom: 3rem;
-            margin-left: -15px;
-            margin-right: -15px;
-            padding: 0 15px;
-        }
-        .filter-section .btn-group {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 1.6rem;
-            justify-content: center;
-        }
-        .filter-section .btn {
-            background: transparent !important;
-            border: none !important;
-            border-radius: 0 !important;
-            color: var(--text-muted);
-            font-size: 0.74rem;
-            font-weight: 500;
-            letter-spacing: 0.18em;
-            text-transform: uppercase;
-            padding: 0.3rem 0 0.55rem;
-            position: relative;
-            transition: color 0.2s;
-        }
-        .filter-section .btn::after {
-            content: '';
-            position: absolute;
-            left: 50%;
-            bottom: 0;
-            width: 0;
-            height: 1px;
-            background: var(--gold);
-            transform: translateX(-50%);
-            transition: width 0.25s ease;
-        }
-        .filter-section .btn:hover { color: var(--text); }
-        .filter-section .btn-primary {
-            color: var(--gold) !important;
-        }
-        .filter-section .btn-primary::after { width: 100%; }
-        @media (max-width: 576px) {
-            .filter-section .btn-group { gap: 1rem 1.1rem; }
-            .filter-section .btn { font-size: 0.68rem; }
-        }
-
-        /* ── SKELETON LOADING ── */
-        .skeleton {
-            background: var(--surface-2);
-            border-radius: 2px;
-            overflow: hidden;
-            position: relative;
-        }
-        .skeleton::after {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.04) 50%, transparent 100%);
-            animation: shimmer 1.4s infinite;
-        }
-        @keyframes shimmer {
-            from { transform: translateX(-100%); }
-            to   { transform: translateX(100%); }
-        }
-        .skeleton-img { height: 280px; background: var(--surface-3); }
-        @media (min-width: 576px) { .skeleton-img { height: 340px; } }
-        .skeleton-body { padding: 0.9rem 0.2rem; }
-        .skeleton-line { height: 10px; background: var(--surface-3); border-radius: 2px; margin-bottom: 8px; }
-        .skeleton-line.short { width: 45%; }
-
-        /* ── PHOTO GRID / CARDS ── */
-        .photo-card {
-            background: transparent;
-            border: none;
-            border-radius: 2px;
-            transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
-            overflow: visible;
-            position: relative;
-            cursor: pointer;
-            -webkit-tap-highlight-color: transparent;
-            touch-action: manipulation;
-            -webkit-user-select: none;
-            user-select: none;
-        }
-
-        .photo-frame {
-            position: relative;
-            overflow: hidden;
-            border-radius: 2px;
-            background: var(--surface-2);
-        }
-        .card-img-top {
-            object-fit: cover;
-            height: auto;
-            width: 100%;
-            display: block;
-            transition: transform 0.6s cubic-bezier(0.4,0,0.2,1), filter 0.4s ease;
-            pointer-events: none;
-            -webkit-user-select: none;
-            user-select: none;
-        }
-        .photo-card:hover .card-img-top { transform: scale(1.045); filter: brightness(0.62); }
-
-        .img-protect {
-            position: absolute;
-            top: 0; left: 0; right: 0; bottom: 0;
-            z-index: 5;
-            background: transparent;
-        }
-
-        .badge-category {
-            position: absolute;
-            top: 14px;
-            left: 14px;
-            background: rgba(12,12,11,0.55);
-            color: var(--gold);
-            font-size: 0.62rem;
-            font-weight: 500;
-            letter-spacing: 0.18em;
-            text-transform: uppercase;
-            padding: 5px 11px;
-            border-radius: 2px;
-            border: 1px solid rgba(200,169,110,0.25);
-            backdrop-filter: blur(4px);
-            z-index: 6;
-            opacity: 0;
-            transform: translateY(-4px);
-            transition: opacity 0.3s ease, transform 0.3s ease;
-        }
-        .photo-card:hover .badge-category { opacity: 1; transform: translateY(0); }
-
-        /* hover caption overlay (replaces always-visible EXIF) */
-        .photo-overlay {
-            position: absolute;
-            inset: 0;
-            z-index: 6;
-            display: flex;
-            align-items: flex-end;
-            padding: 1.25rem;
-            background: linear-gradient(180deg, rgba(12,12,11,0) 55%, rgba(12,12,11,0.78) 100%);
-            opacity: 0;
-            transition: opacity 0.35s ease;
-            pointer-events: none;
-        }
-        .photo-card:hover .photo-overlay { opacity: 1; }
-        .photo-overlay-inner {
-            transform: translateY(8px);
-            transition: transform 0.35s ease;
-        }
-        .photo-card:hover .photo-overlay-inner { transform: translateY(0); }
-        .photo-title {
-            font-family: 'Cormorant Garamond', serif;
-            font-size: 1.15rem;
-            font-weight: 400;
-            color: var(--text);
             margin: 0;
-            letter-spacing: 0.01em;
-        }
-        .photo-view-hint {
-            font-size: 0.62rem;
-            letter-spacing: 0.18em;
-            text-transform: uppercase;
-            color: var(--gold);
-            margin-top: 0.3rem;
-            display: block;
-        }
-
-        /* touch devices: always show title under image, lighter chrome */
-        @media (hover: none) {
-            .photo-overlay { opacity: 1; background: linear-gradient(180deg, rgba(12,12,11,0) 45%, rgba(12,12,11,0.85) 100%); }
-            .badge-category { opacity: 1; transform: none; }
-        }
-
-        /* ── ADMIN CARD TOOLS (minimal, tucked beneath each photo) ── */
-        .admin-card-tools {
-            background: var(--surface-2);
-            border: 1px solid var(--border-soft);
-            border-top: none;
-            border-radius: 0 0 2px 2px;
-            padding: 0.85rem 0.9rem;
-            margin-top: -1px;
-        }
-        .admin-card-tools .form-control-sm,
-        .admin-card-tools .form-select-sm {
-            background: var(--surface-4) !important;
-            border: 1px solid #3a3835 !important;
-            color: var(--text) !important;
-            font-family: 'DM Sans', sans-serif;
-            font-size: 0.78rem;
-            border-radius: 2px;
-        }
-        .admin-card-tools .form-control-sm::placeholder { color: var(--text-muted) !important; opacity: 1; }
-        .admin-card-tools .form-select-sm { color: var(--text-muted) !important; }
-        .admin-card-tools textarea.form-control-sm { resize: vertical; min-height: 56px; }
-        .admin-card-tools .form-control-sm:focus,
-        .admin-card-tools .form-select-sm:focus { border-color: var(--gold) !important; box-shadow: none; color: var(--text) !important; }
-        .admin-card-tools .btn-success {
-            background: var(--gold); border-color: var(--gold); color: #15140f;
-            font-size: 0.7rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
-            padding: 0.3rem 0.7rem; border-radius: 2px; transition: all 0.2s;
-        }
-        .admin-card-tools .btn-success:hover { background: #d8bb82; border-color: #d8bb82; }
-        .admin-card-tools .btn-link.text-danger {
-            color: #b87070 !important; font-size: 0.68rem; letter-spacing: 0.05em; text-transform: uppercase;
-        }
-        .admin-card-tools .btn-link.text-danger:hover { color: #d99090 !important; }
-        .photo-title-plain {
-            font-family: 'Cormorant Garamond', serif;
-            font-size: 0.95rem;
-            color: var(--text-muted);
-            margin: 0 0 0.6rem;
-        }
-
-        /* ── GALLERY GRID SPACING (masonry via CSS columns) ── */
-        #photoGallery {
-            transition: opacity 0.25s ease;
-            display: block;
-            column-count: 1;
-            column-gap: 1rem;
-        }
-        @media (min-width: 576px) { #photoGallery { column-count: 2; column-gap: 1.25rem; } }
-        @media (min-width: 992px) { #photoGallery { column-count: 3; column-gap: 1.5rem; } }
-        #photoGallery.fading { opacity: 0; }
-        #photoGallery .col {
-            margin-bottom: 1.25rem;
-            break-inside: avoid;
-            display: inline-block;
-            width: 100%;
-        }
-
-        /* ── EMPTY STATE ── */
-        .empty-state {
-            text-align: center;
-            padding: 4.5rem 1rem 5rem;
-            color: var(--text-muted);
-        }
-        .empty-state-icon {
-            font-size: 1.8rem;
-            color: var(--gold);
-            opacity: 0.5;
-            margin-bottom: 1rem;
-        }
-        .empty-state-title {
-            font-family: 'Cormorant Garamond', serif;
-            font-size: 1.5rem;
+            font-family: 'DM Sans', 'Segoe UI', sans-serif;
+            background: radial-gradient(circle at top, rgba(200,169,110,0.14), transparent 24%), linear-gradient(180deg, #090806 0%, #11100d 100%);
             color: var(--text);
-            margin-bottom: 0.5rem;
-        }
-        .empty-state-sub {
-            font-size: 0.85rem;
-            max-width: 360px;
-            margin: 0 auto;
-            line-height: 1.6;
-        }
-
-        /* ── MODAL / LIGHTBOX ── */
-        .modal-content {
-            border-radius: 6px;
             overflow: hidden;
-            background: var(--surface-2) !important;
-            border: 1px solid var(--border) !important;
         }
-        .modal-image-container {
-            background-color: #050505;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            min-height: 300px;
-            position: relative;
-        }
-        @media (min-width: 992px) { .modal-image-container { min-height: 440px; } }
-        #modalImg {
-            pointer-events: none;
-            -webkit-user-select: none;
-            user-select: none;
-        }
-        .modal-img-protect {
-            position: absolute;
-            inset: 0;
-            z-index: 5;
-            background: transparent;
-        }
-
-        /* Prev / Next arrows */
-        .modal-nav {
-            position: absolute;
-            top: 50%;
-            transform: translateY(-50%);
-            z-index: 10;
-            width: 38px;
-            height: 38px;
-            border-radius: 50%;
-            background: rgba(0,0,0,0.5);
-            border: 1px solid rgba(255,255,255,0.1);
-            color: #fff;
-            font-size: 1.05rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            transition: background 0.2s;
-            backdrop-filter: blur(4px);
-        }
-        .modal-nav:hover { background: rgba(0,0,0,0.8); }
-        .modal-nav-prev { left: 12px; }
-        .modal-nav-next { right: 12px; }
-        .modal-nav:disabled { opacity: 0.2; cursor: default; }
-
-        /* Photo counter */
-        .modal-counter {
-            position: absolute;
-            bottom: 12px;
-            left: 50%;
-            transform: translateX(-50%);
-            z-index: 10;
-            font-size: 10.5px;
-            letter-spacing: 0.14em;
-            color: rgba(255,255,255,0.55);
-            background: rgba(0,0,0,0.4);
-            padding: 4px 12px;
-            border-radius: 20px;
-            text-transform: uppercase;
-        }
-
-        .detail-panel {
-            background-color: var(--surface-2);
-            padding: 1.75rem;
-            overflow-y: auto;
-            max-height: 90vh;
-            border-left: 1px solid var(--border-soft);
-        }
-        @media (min-width: 992px) { .detail-panel { padding: 2.5rem 2.25rem; } }
-        #modalTitleText {
-            font-family: 'Cormorant Garamond', serif;
-            font-weight: 400;
-            font-size: 1.55rem !important;
-            color: var(--text) !important;
-            line-height: 1.2;
-        }
-        #modalCategoryText {
-            font-size: 0.62rem !important;
-            font-weight: 500 !important;
-            letter-spacing: 0.2em !important;
-            text-transform: uppercase;
-            background: transparent !important;
-            color: var(--gold) !important;
-            border: 1px solid rgba(200,169,110,0.3);
-            padding: 4px 10px !important;
-            border-radius: 2px;
-            display: inline-block;
-        }
-        .modal-description {
-            font-size: 0.85rem;
-            color: var(--text-muted);
-            line-height: 1.65;
-            font-weight: 300;
-        }
-        .modal-description:empty { display: none; }
-        .exif-data h6 { font-size: 0.62rem !important; letter-spacing: 0.22em !important; color: var(--text-ghost) !important; font-weight: 500 !important; margin-bottom: 0.5rem; }
-        .exif-data .d-flex { color: var(--text-muted); font-size: 0.85rem; }
-        .exif-data .text-white { color: var(--text) !important; font-weight: 400 !important; }
-        .exif-data .border-secondary { border-color: var(--border-soft) !important; }
-        .btn-close-white { opacity: 0.45; transition: opacity 0.2s; }
-        .btn-close-white:hover { opacity: 1; }
-        .modal-dialog { max-width: 95vw; }
-        @media (min-width: 1200px) { .modal-dialog { max-width: 85vw; } }
-
-        /* ── TOAST ── */
-        .toast-container {
-            position: fixed;
-            top: 1.25rem;
-            right: 1.25rem;
-            z-index: 9999;
-            display: flex;
-            flex-direction: column;
-            gap: 0.5rem;
-        }
-        .toast-item {
-            padding: 0.75rem 1.25rem;
-            border-radius: 4px;
-            font-size: 0.82rem;
-            font-weight: 400;
-            display: flex;
-            align-items: center;
-            gap: 0.6rem;
-            animation: toastIn 0.3s ease;
-            min-width: 240px;
-            max-width: 340px;
-            border: 1px solid;
-        }
-        .toast-item.success { background: #16241b; border-color: #28432f; color: #8fcca6; }
-        .toast-item.error   { background: #2a1616; border-color: #4a2828; color: #d99a9a; }
-        @keyframes toastIn {
-            from { opacity: 0; transform: translateX(20px); }
-            to   { opacity: 1; transform: translateX(0); }
-        }
-        @keyframes toastOut {
-            from { opacity: 1; transform: translateX(0); }
-            to   { opacity: 0; transform: translateX(20px); }
-        }
-
-        /* ── FOOTER ── */
-        footer {
-            border-color: var(--border-soft) !important;
-        }
-        footer .footer-eyebrow {
-            font-size: 0.65rem;
-            letter-spacing: 0.28em;
-            text-transform: uppercase;
-            color: var(--gold);
-            margin-bottom: 0.75rem;
-        }
-        footer .footer-name {
-            font-family: 'Cormorant Garamond', serif;
-            font-size: 1.3rem;
-            color: var(--text);
-            letter-spacing: 0.02em;
-        }
-        footer .footer-tagline {
-            font-size: 0.85rem;
-            color: var(--text-muted);
-        }
-        footer .footer-copy {
-            font-size: 0.7rem;
-            color: var(--text-ghost);
-            letter-spacing: 0.02em;
-        }
-        footer .btn-outline-light {
-            border-color: var(--border); color: var(--text-muted);
-            font-size: 0.7rem; font-weight: 400; letter-spacing: 0.12em; text-transform: uppercase;
-            padding: 0.45rem 1.1rem; border-radius: 2px; transition: all 0.2s;
-        }
-        footer .btn-outline-light:hover { background: var(--surface-3); border-color: var(--text-muted); color: var(--text); }
-
-        /* ── RESPONSIVE ── */
-        .form-control, .form-select { font-size: 1rem; }
-        @media (max-width: 768px) { .form-control, .form-select { font-size: 16px; } }
-        .container { padding-left: 1rem; padding-right: 1rem; }
-        @media (min-width: 576px) { .container { padding-left: 1.5rem; padding-right: 1.5rem; } }
-        .row { margin-left: -0.6rem; margin-right: -0.6rem; }
-        .col { padding-left: 0.6rem; padding-right: 0.6rem; }
-        @media (min-width: 768px) { .row { margin-left: -1rem; margin-right: -1rem; } .col { padding-left: 1rem; padding-right: 1rem; } }
-        @media (max-width: 576px) { button, a.btn { padding: 0.5rem 1rem; font-size: 0.875rem; } .admin-controls { padding: 1.1rem; } }
-        @media (orientation: landscape) and (max-height: 500px) { .card-img-top { height: 160px; } .modal-image-container { min-height: 200px; } }
-
-        /* ── ANIMATIONS ── */
-        @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
-        #photoGallery .col { animation: fadeUp 0.45s ease both; }
-        #photoGallery .col:nth-child(1) { animation-delay: 0.05s; }
-        #photoGallery .col:nth-child(2) { animation-delay: 0.10s; }
-        #photoGallery .col:nth-child(3) { animation-delay: 0.15s; }
-        #photoGallery .col:nth-child(4) { animation-delay: 0.20s; }
-        #photoGallery .col:nth-child(5) { animation-delay: 0.25s; }
-        #photoGallery .col:nth-child(6) { animation-delay: 0.30s; }
-
-        /* ── PHOTO PROTECTION ── */
-        .card-img-top, #modalImg { -webkit-user-select: none; user-select: none; pointer-events: none; }
-        .photo-card, .modal-image-container { -webkit-user-select: none; user-select: none; }
-
-        /* ── SECRET LOGIN HIDDEN ── */
-        #owner-login { display: none; }
+        a { color: inherit; text-decoration: none; }
+        .navbar { background: rgba(10,9,8,0.88); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(255,255,255,0.08); }
+        .navbar-brand { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.1rem, 2.4vw, 1.4rem); letter-spacing: 0.12em; color: var(--accent); text-transform: uppercase; }
+        .navbar .btn { border-radius: 999px; letter-spacing: 0.12em; font-size: 0.72rem; text-transform: uppercase; padding: 0.55rem 1rem; }
+        .hero { padding: 4.5rem 1.5rem 2rem; text-align: center; }
+        .hero-eyebrow { display: inline-block; color: var(--accent); text-transform: uppercase; letter-spacing: 0.28em; font-size: 0.72rem; margin-bottom: 1rem; }
+        .hero-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(2.8rem, 6vw, 4.6rem); line-height: 1.02; margin: 0 auto 1rem; max-width: 760px; }
+        .hero-title em { color: white; font-style: italic; }
+        .hero-copy { max-width: 660px; margin: 0 auto; color: var(--text-muted); line-height: 1.75; font-size: 0.98rem; }
+        .book-shell { position: relative; width: 100%; height: calc(100vh - 5rem); margin: 0 auto; overflow: hidden; }
+        .book { display: flex; width: 700vw; height: 100%; transition: transform 0.9s ease; position: relative; will-change: transform; }
+        .page { width: 100vw; flex: 0 0 100vw; min-width: 100vw; min-height: 100vh; height: 100vh; background: linear-gradient(180deg, rgba(20,18,16,0.96), rgba(16,14,12,0.94)); border-radius: 0; border: none; box-shadow: none; padding: 2.5rem 2rem; display: grid; grid-template-rows: auto 1fr; gap: 1.5rem; opacity: 1; pointer-events: auto; overflow: hidden; }
+        .page-inner { display: grid; gap: 1.6rem; min-height: 0; }
+        .hero-page { align-items: center; justify-items: center; text-align: center; }
+        .hero-page .hero-links { display: grid; gap: 1rem; justify-items: center; }
+        .hero-page .links-row { display: grid; grid-template-columns: repeat(2, minmax(0, max-content)); gap: 1rem; justify-content: center; }
+        .hero-page .hero-copy { max-width: 760px; margin: 0 auto; color: var(--text-muted); }
+        .page h2, .hero-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(2rem, 3vw, 3rem); margin: 0; }
+        .page p, .hero-copy { color: var(--text-muted); line-height: 1.8; }
+        .gallery-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.3rem; max-height: calc(100vh - 14rem); overflow-y: auto; }
+        .gallery-grid::-webkit-scrollbar { width: 8px; }
+        .gallery-grid::-webkit-scrollbar-thumb { background: rgba(200,169,110,0.24); border-radius: 999px; }
+        .page p, .hero-copy { color: var(--text-muted); line-height: 1.8; }
+        .gallery-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.3rem; }
+        .photo-card { position: relative; overflow: hidden; border-radius: 18px; border: 1px solid rgba(255,255,255,0.05); background: #0f0d0b; cursor: pointer; transition: transform 0.35s ease, border-color 0.35s ease; }
+        .photo-card:hover { transform: translateY(-5px); border-color: rgba(200,169,110,0.32); }
+        .photo-card img { width: 100%; height: 100%; min-height: 280px; object-fit: cover; display: block; }
+        .photo-meta { position: absolute; bottom: 1.2rem; left: 1.2rem; right: 1.2rem; z-index: 2; color: #f7f1e5; }
+        .photo-meta h3 { margin: 0 0 0.25rem; font-size: 1.05rem; line-height: 1.15; }
+        .photo-meta span { font-size: 0.78rem; color: rgba(255,255,255,0.75); letter-spacing: 0.08em; }
+        .photo-card::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 38%, rgba(0,0,0,0.55) 100%); pointer-events: none; }
+        .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.75); opacity: 0; pointer-events: none; transition: opacity 0.2s ease; z-index: 200; }
+        .modal-backdrop.visible { opacity: 1; pointer-events: auto; }
+        .modal-panel { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.96); width: min(940px, calc(100% - 2rem)); max-height: calc(100vh - 3rem); background: #11100f; border: 1px solid rgba(255,255,255,0.08); border-radius: 24px; box-shadow: 0 40px 110px rgba(0,0,0,0.45); overflow: hidden; opacity: 0; pointer-events: none; z-index: 210; transition: all 0.24s ease; }
+        .modal-panel.visible { opacity: 1; pointer-events: auto; transform: translate(-50%, -50%) scale(1); }
+        .modal-content { padding: 2rem; display: grid; gap: 1.5rem; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+        .modal-title { margin: 0; font-family: 'Cormorant Garamond', serif; font-size: 1.75rem; }
+        .modal-category { color: var(--accent); font-size: 0.78rem; letter-spacing: 0.18em; text-transform: uppercase; }
+        .modal-detail { display: grid; gap: 1rem; }
+        .modal-detail p { margin: 0; color: var(--text-muted); line-height: 1.75; }
+        .modal-actions { display: flex; flex-wrap: wrap; gap: 0.9rem; }
+        .modal-action, .modal-close { border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.04); color: var(--text); border-radius: 999px; padding: 0.6rem 1rem; cursor: pointer; transition: all 0.2s ease; }
+        .modal-action:hover, .modal-close:hover { background: rgba(200,169,110,0.12); }
+        .admin-panel { margin-top: 2rem; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; padding: 1.6rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+        .admin-panel h4 { margin: 0; font-family: 'Cormorant Garamond', serif; font-size: 0.9rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); }
+        .admin-panel .btn { min-width: 160px; }
+        .d-none { display: none !important; }
+        @media (max-width: 980px) { .page { grid-template-columns: 1fr; padding: 2rem; } .gallery-grid { grid-template-columns: 1fr; } .book-shell { min-height: auto; } }
+        @media (max-width: 600px) { .hero { padding-top: 3rem; } .hero-copy { font-size: 0.95rem; } }
     </style>
 </head>
 <body>
-
-<!-- Toast container — Thymeleaf flash messages -->
-<div class="toast-container" id="toastContainer">
-    <div th:if="${toastMsg}" th:class="'toast-item ' + ${toastType}" id="serverToast">
-        <span th:text="${toastType == 'success'} ? '✓' : '✕'"></span>
-        <span th:text="${toastMsg}"></span>
-    </div>
-</div>
-
-<nav class="navbar navbar-dark sticky-top mb-0">
-    <div class="container-fluid d-flex justify-content-between align-items-center px-2 px-sm-3">
-        <div class="navbar-brand fw-bold" style="display:flex;align-items:center;gap:8px;">
-            <a sec:authorize="isAnonymous()" th:href="@{/login}" style="display:flex;align-items:center;color:inherit;" title="Owner login">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="opacity:0.7;flex-shrink:0;" aria-hidden="true">
-                    <path d="M9 3H15L17 6H21C21.5523 6 22 6.44772 22 7V19C22 19.5523 21.5523 20 21 20H3C2.44772 20 2 19.5523 2 19V7C2 6.44772 2.44772 6 3 6H7L9 3Z" stroke="#c8a96e" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-                    <circle cx="12" cy="13" r="3.5" stroke="#c8a96e" stroke-width="1.25"/>
-                </svg>
-            </a>
-            <a sec:authorize="isAuthenticated()" href="/" onclick="window.location.reload();return false;" style="display:flex;align-items:center;color:inherit;" title="Refresh gallery">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="opacity:0.7;flex-shrink:0;" aria-hidden="true">
-                    <path d="M9 3H15L17 6H21C21.5523 6 22 6.44772 22 7V19C22 19.5523 21.5523 20 21 20H3C2.44772 20 2 19.5523 2 19V7C2 6.44772 2.44772 6 3 6H7L9 3Z" stroke="#c8a96e" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-                    <circle cx="12" cy="13" r="3.5" stroke="#c8a96e" stroke-width="1.25"/>
-                </svg>
-            </a>
-            <a href="/" style="color:inherit;">June Mangyao</a>
-        </div>
+<nav class="navbar navbar-expand-lg px-4">
+    <div class="container-fluid">
+        <a class="navbar-brand" th:href="@{/}">June Mangyao</a>
         <div class="d-flex gap-2">
-            <a sec:authorize="isAnonymous()" th:href="@{/login}" class="btn btn-outline-light btn-sm" id="owner-login">Owner Login</a>
-            <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post" style="display: inline;">
-                <button type="submit" class="btn btn-outline-danger btn-sm">Logout</button>
-            </form>
+            <a class="btn btn-outline-light" th:href="@{/gallery}">Portfolio</a>
+            <a class="btn btn-outline-light" th:href="@{/about}">About</a>
+            <a class="btn btn-outline-light" th:href="@{/contact}">Contact</a>
         </div>
     </div>
 </nav>
 
-<header class="hero">
-    <div class="hero-eyebrow">Photography Portfolio</div>
-    <h1 class="hero-title">June Chrysler <em>Mangyao</em></h1>
-    <p class="hero-sub">A curated collection of street, portrait, wildlife, landscape and festival photography. Click any frame to view full-resolution detail and camera settings.</p>
-</header>
 
-<div class="container">
 
-    <div sec:authorize="hasRole('ADMIN')" class="admin-controls">
-        <h4 class="mb-3">Owner Dashboard — Upload Photo</h4>
-        <form th:action="@{/upload}" method="post" enctype="multipart/form-data" class="row g-2 g-sm-3 align-items-sm-end" id="uploadForm">
-            <div class="col-12 col-sm-6 col-md-4">
-                <label class="form-label">Image File</label>
-                <div class="drop-zone" id="dropZone">
-                    <input type="file" name="file" id="fileInput" accept="image/jpeg" required>
-                    <div class="drop-zone-icon">＋</div>
-                    <div class="drop-zone-text">Drop photo here or click to browse</div>
-                    <div class="drop-zone-filename" id="dropZoneFilename"></div>
+
+<div class="book-shell px-4">
+    <div class="book" id="book">
+        <section class="page visible" data-page="1">
+            <div class="page-inner hero-page">
+                <div>
+                    <p class="hero-eyebrow">Curated Visual Journeys</p>
+                    <h2 class="hero-title">A premium portfolio experience with <em>carousel motion</em></h2>
+                    <p class="hero-copy">This page introduces my photography, my story, and where to follow my latest work. Scroll once to turn the page and explore Street, Portrait, Festival, Landscape, Wildlife, and the complete gallery.</p>
                 </div>
-            </div>
-            <div class="col-12 col-sm-6 col-md-3">
-                <label class="form-label">Category</label>
-                <select name="categoryName" class="form-select form-select-sm" required>
-                    <option value="" disabled selected>Choose...</option>
-                    <option value="Street">Street</option>
-                    <option value="Portrait">Portrait</option>
-                    <option value="Wildlife">Wildlife</option>
-                    <option value="Landscape">Landscape</option>
-                    <option value="Festival">Festival</option>
-                </select>
-            </div>
-            <div class="col-12 col-sm-12 col-md-auto">
-                <button type="submit" class="btn btn-primary w-100 w-md-auto px-4">Add to Collection</button>
-            </div>
-        </form>
-    </div>
-
-    <div class="filter-section text-center">
-        <div class="btn-group">
-            <a th:href="@{/}" th:class="${category == null ? 'btn btn-primary' : 'btn'}">All</a>
-            <a th:href="@{/(category='Street')}" th:class="${category == 'Street' ? 'btn btn-primary' : 'btn'}">Street</a>
-            <a th:href="@{/(category='Portrait')}" th:class="${category == 'Portrait' ? 'btn btn-primary' : 'btn'}">Portrait</a>
-            <a th:href="@{/(category='Wildlife')}" th:class="${category == 'Wildlife' ? 'btn btn-primary' : 'btn'}">Wildlife</a>
-            <a th:href="@{/(category='Landscape')}" th:class="${category == 'Landscape' ? 'btn btn-primary' : 'btn'}">Landscape</a>
-            <a th:href="@{/(category='Festival')}" th:class="${category == 'Festival' ? 'btn btn-primary' : 'btn'}">Festival</a>
-        </div>
-    </div>
-
-    <!-- Skeleton placeholders shown while page loads -->
-    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-3 g-md-4" id="skeletonGallery">
-        <div class="col" th:each="i : ${#numbers.sequence(1, 6)}">
-            <div class="skeleton">
-                <div class="skeleton-img"></div>
-                <div class="skeleton-body">
-                    <div class="skeleton-line"></div>
-                    <div class="skeleton-line short"></div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div id="photoGallery" style="display:none;">
-        <div th:if="${#lists.isEmpty(photos)}" class="empty-state">
-            <div class="empty-state-icon">◇</div>
-            <div class="empty-state-title" th:text="${category != null ? 'No photos yet in ' + category : 'No photos yet'}">No photos yet</div>
-            <p class="empty-state-sub">This collection is still being curated. Check back soon, or browse another category above.</p>
-        </div>
-        <div class="col" th:each="photo : ${photos}">
-            <div class="card photo-card h-100" th:onclick="'openPhotoModal(' + ${photo.id} + ')'"
-                 th:data-photo-id="${photo.id}"
-                 th:data-file-name="${photo.fileName}"
-                 th:data-title="${photo.title}"
-                 th:data-category="${photo.category}"
-                 th:data-aperture="${photo.aperture}"
-                 th:data-shutter-speed="${photo.shutterSpeed}"
-                 th:data-iso="${photo.iso}"
-                 th:data-focal-length="${photo.focalLength}"
-                 th:data-camera-model="${photo.cameraModel}"
-                 th:data-lens-model="${photo.lensModel}"
-                 th:data-description="${photo.description}">
-
-                <div class="photo-frame">
-                    <div class="badge-category" th:text="${photo.category != null ? photo.category : 'General'}">Category</div>
-                    <div class="img-protect"></div>
-                    <img th:src="@{'/photo/' + ${photo.id}}" class="card-img-top" th:alt="${photo.fileName}" draggable="false" oncontextmenu="return false;" loading="lazy" decoding="async">
-
-                    <div class="photo-overlay">
-                        <div class="photo-overlay-inner">
-                            <h3 class="photo-title" th:text="${photo.title != null ? photo.title : photo.fileName}"></h3>
-                            <span class="photo-view-hint">View Detail →</span>
-                        </div>
+                <div class="hero-links">
+                    <p>Follow me:</p>
+                    <div class="links-row">
+                        <a href="https://www.instagram.com" target="_blank" rel="noopener noreferrer" class="btn btn-outline-light">Instagram</a>
+                        <a href="https://www.facebook.com" target="_blank" rel="noopener noreferrer" class="btn btn-outline-light">Facebook</a>
                     </div>
                 </div>
-
-                <div sec:authorize="hasRole('ADMIN')" class="admin-card-tools" onclick="event.stopPropagation();">
-                    <p class="photo-title-plain" th:text="${photo.title != null ? photo.title : photo.fileName}"></p>
-                    <form th:action="@{'/edit/' + ${photo.id}}" method="post" class="mb-2">
-                        <div class="d-flex gap-2 mb-1 flex-column flex-sm-row">
-                            <input type="text" name="title" class="form-control form-control-sm" placeholder="Set title..." th:value="${photo.title}">
-                            <button type="submit" class="btn btn-success btn-sm">Save</button>
-                        </div>
-                        <select name="categoryName" class="form-select form-select-sm mt-1">
-                            <option value="" disabled th:selected="${photo.category == null}">Change category...</option>
-                            <option value="Street" th:selected="${photo.category == 'Street'}">Street</option>
-                            <option value="Portrait" th:selected="${photo.category == 'Portrait'}">Portrait</option>
-                            <option value="Wildlife" th:selected="${photo.category == 'Wildlife'}">Wildlife</option>
-                            <option value="Landscape" th:selected="${photo.category == 'Landscape'}">Landscape</option>
-                            <option value="Festival" th:selected="${photo.category == 'Festival'}">Festival</option>
-                        </select>
-                        <textarea name="description" class="form-control form-control-sm mt-1" rows="2" placeholder="Add a short description..." th:text="${photo.description}"></textarea>
-                    </form>
-                    <a th:href="@{'/delete/' + ${photo.id}}" class="btn btn-link text-danger btn-sm p-0 text-decoration-none d-block"
-                       onclick="return confirm('Delete this photo?')">Remove Photo</a>
-                </div>
             </div>
+        </section>
+        <section class="page" data-page="2">
+            <div class="page-inner">
+                <div>
+                    <h2>Street</h2>
+                    <p>Browse gritty street photography and candid moments in a layout that feels like turning to the next chapter.</p>
+                </div>
+                <div class="gallery-grid" id="street-grid"></div>
+            </div>
+        </section>
+        <section class="page" data-page="3">
+            <div class="page-inner">
+                <div>
+                    <h2>Portrait</h2>
+                    <p>Present intimate portrait work on a dedicated page with polished spacing and elegant card styling.</p>
+                </div>
+                <div class="gallery-grid" id="portrait-grid"></div>
+            </div>
+        </section>
+        <section class="page" data-page="4">
+            <div class="page-inner">
+                <div>
+                    <h2>Festival</h2>
+                    <p>Display festival photography on its own page, letting color and motion take center stage.</p>
+                </div>
+                <div class="gallery-grid" id="festival-grid"></div>
+            </div>
+        </section>
+        <section class="page" data-page="5">
+            <div class="page-inner">
+                <div>
+                    <h2>Landscape</h2>
+                    <p>Show wide, atmospheric vistas on a dedicated spread that feels both expansive and refined.</p>
+                </div>
+                <div class="gallery-grid" id="landscape-grid"></div>
+            </div>
+        </section>
+        <section class="page" data-page="6">
+            <div class="page-inner">
+                <div>
+                    <h2>Wildlife</h2>
+                    <p>Showcase wildlife images with dramatic pacing and a premium visual treatment.</p>
+                </div>
+                <div class="gallery-grid" id="wildlife-grid"></div>
+            </div>
+        </section>
+        <section class="page" data-page="7">
+            <div class="page-inner">
+                <div>
+                    <h2>All Photos</h2>
+                    <p>Flip to the final spread to see the entire collection in one place.</p>
+                </div>
+                <div class="gallery-grid" id="all-grid"></div>
+            </div>
+        </section>
+    </div>
+</div>
+<div id="photo-store" class="d-none">
+    <div th:each="photo : ${photos}"
+         th:data-id="${photo.id}"
+         th:data-title="${photo.title}"
+         th:data-description="${photo.description}"
+         th:data-category="${photo.category}"
+         th:data-src="@{/photo/{id}(id=${photo.id})}"
+         th:data-edit="@{/edit/{id}(id=${photo.id})}"
+         th:data-delete="@{/delete/{id}(id=${photo.id})}">
+        <div th:if="${#authorization.expression('hasRole(''ADMIN'')')}">
+            <div class="d-none" data-admin="true"></div>
         </div>
     </div>
 </div>
-
-<!-- Modal -->
-<div class="modal fade" id="photoModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-fullscreen-sm-down modal-dialog-centered">
-        <div class="modal-content bg-dark border-secondary">
-            <div class="modal-body p-0">
-                <div class="row g-0">
-                    <div class="col-12 col-lg-8 modal-image-container">
-                        <button class="modal-nav modal-nav-prev" id="modalPrev" onclick="navigateModal(-1)" aria-label="Previous photo">&#8592;</button>
-                        <button class="modal-nav modal-nav-next" id="modalNext" onclick="navigateModal(1)" aria-label="Next photo">&#8594;</button>
-                        <div class="modal-img-protect"></div>
-                        <img id="modalImg" src="" class="img-fluid" style="max-height: 90vh;" draggable="false" oncontextmenu="return false;">
-                        <div class="modal-counter" id="modalCounter"></div>
-                    </div>
-                    <div class="col-12 col-lg-4 detail-panel border-top border-lg-start border-lg-top-0 border-secondary">
-                        <button type="button" class="btn-close btn-close-white float-end" data-bs-dismiss="modal" aria-label="Close"></button>
-                        <h2 id="modalTitleText" class="text-white mt-2 mt-lg-4 fs-5">Title</h2>
-                        <p id="modalCategoryText" class="mb-3 mt-2">Category</p>
-                        <p id="modalDescription" class="modal-description mb-3"></p>
-                        <div class="exif-data mt-3 mt-lg-4">
-                            <h6 class="text-secondary text-uppercase small fw-bold">Camera Settings</h6>
-                            <div class="d-flex justify-content-between py-2 border-bottom border-secondary">
-                                <span>Aperture</span><span id="modalAperture" class="text-white fw-bold"></span>
-                            </div>
-                            <div class="d-flex justify-content-between py-2 border-bottom border-secondary">
-                                <span>Shutter Speed</span><span id="modalShutter" class="text-white fw-bold"></span>
-                            </div>
-                            <div class="d-flex justify-content-between py-2 border-bottom border-secondary">
-                                <span>ISO</span><span id="modalIso" class="text-white fw-bold"></span>
-                            </div>
-                            <div class="d-flex justify-content-between py-2 border-bottom border-secondary">
-                                <span>Focal Length</span><span id="modalFocal" class="text-white fw-bold"></span>
-                            </div>
-                            <div class="d-flex justify-content-between py-2 border-bottom border-secondary">
-                                <span>Camera</span><span id="modalCamera" class="text-white fw-bold"></span>
-                            </div>
-                            <div class="d-flex justify-content-between py-2">
-                                <span>Lens</span><span id="modalLens" class="text-white fw-bold"></span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+<div id="modal-backdrop" class="modal-backdrop" onclick="closeModal()"></div>
+<aside id="photo-modal" class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-content">
+        <div class="modal-header">
+            <div>
+                <p class="modal-category" id="modal-category">Category</p>
+                <h1 class="modal-title" id="modal-title">Photo Title</h1>
+            </div>
+            <button type="button" class="modal-close" onclick="closeModal()">Close</button>
+        </div>
+        <img id="modal-image" src="" alt="Photo preview" style="width:100%; border-radius: 18px; object-fit: cover; max-height: 460px;">
+        <div class="modal-detail">
+            <p id="modal-description">Photo description appears here.</p>
+            <div class="modal-actions">
+                <button type="button" class="modal-action" onclick="navigateModal(-1)">Previous</button>
+                <button type="button" class="modal-action" onclick="navigateModal(1)">Next</button>
+                <a id="modal-edit" class="modal-action d-none" href="#">Edit</a>
+                <button id="modal-delete" class="modal-action d-none" type="button">Delete</button>
             </div>
         </div>
     </div>
-</div>
+</aside>
+<sec:authorize access="hasRole('ADMIN')">
+    <div class="container px-4">
+        <div class="admin-panel">
+            <div>
+                <h4>Administrator Controls</h4>
+                <p style="margin:0; color: var(--text-muted);">Upload new work, then use the preview modal to edit or delete photos.</p>
+            </div>
+            <a class="btn btn-light btn-sm" th:href="@{/upload}">Upload New Photo</a>
+        </div>
+    </div>
+</sec:authorize>
+<script>
+    const totalPages = 7;
+    const pageConfigs = {
+        1: { label: 'Index' },
+        2: { label: 'Street', category: 'Street', grid: 'street-grid' },
+        3: { label: 'Portrait', category: 'Portrait', grid: 'portrait-grid' },
+        4: { label: 'Festival', category: 'Festival', grid: 'festival-grid' },
+        5: { label: 'Landscape', category: 'Landscape', grid: 'landscape-grid' },
+        6: { label: 'Wildlife', category: 'Wildlife', grid: 'wildlife-grid' },
+        7: { label: 'All Photos', category: null, grid: 'all-grid' }
+    };
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-<script th:inline="javascript">
-    const category = /*[[${category}]]*/ null;
+    const photoStore = Array.from(document.querySelectorAll('#photo-store > div')).map(node => ({
+        id: node.dataset.id,
+        title: node.dataset.title,
+        description: node.dataset.description,
+        category: node.dataset.category,
+        src: node.dataset.src,
+        edit: node.dataset.edit,
+        deleteAction: node.dataset.delete
+    }));
+    let activePage = 1;
+    let activePhotoIndex = 0;
+    let isAnimating = false;
+    let touchStartY = null;
+    let touchScrollable = null;
 
-    // ── SKELETON → GALLERY ──
-    window.addEventListener('load', function() {
-        document.getElementById('skeletonGallery').style.display = 'none';
-        const gallery = document.getElementById('photoGallery');
-        gallery.style.display = '';
-        gallery.style.opacity = '0';
-        setTimeout(function() {
-            gallery.style.transition = 'opacity 0.4s ease';
-            gallery.style.opacity = '1';
-        }, 50);
-    });
-
-    // ── SMOOTH FILTER NAVIGATION ──
-    document.querySelectorAll('.filter-section a').forEach(function(link) {
-        link.addEventListener('click', function(e) {
-            e.preventDefault();
-            var href = this.href;
-            var gallery = document.getElementById('photoGallery');
-            gallery.classList.add('fading');
-            setTimeout(function() { window.location.href = href; }, 220);
-        });
-    });
-
-    // ── MODAL DATA ──
-    var allPhotos = [];
-    var currentModalIndex = 0;
-
-    function buildPhotoList() {
-        allPhotos = Array.from(document.querySelectorAll('[data-photo-id]')).map(function(el) {
-            return {
-                id: parseInt(el.dataset.photoId),
-                fileName: el.dataset.fileName,
-                title: el.dataset.title,
-                category: el.dataset.category,
-                aperture: el.dataset.aperture,
-                shutterSpeed: el.dataset.shutterSpeed,
-                iso: el.dataset.iso,
-                focalLength: el.dataset.focalLength,
-                cameraModel: el.dataset.cameraModel,
-                lensModel: el.dataset.lensModel,
-                description: el.dataset.description
-            };
-        });
+    function updateBookTransform(page) {
+        const book = document.getElementById('book');
+        book.style.transform = `translateX(calc(-100vw * ${page - 1}))`;
+        book.style.transition = 'transform 0.85s cubic-bezier(0.22, 1, 0.36, 1)';
     }
 
-    function populateModal(photo, index) {
-        document.getElementById('modalImg').src = '/photo/' + photo.id;
-        document.getElementById('modalTitleText').innerText = photo.title || photo.fileName;
-        document.getElementById('modalCategoryText').innerText = photo.category || 'General';
-        document.getElementById('modalDescription').innerText = photo.description || '';
-        document.getElementById('modalAperture').innerText = photo.aperture;
-        document.getElementById('modalShutter').innerText = photo.shutterSpeed;
-        document.getElementById('modalIso').innerText = photo.iso;
-        document.getElementById('modalFocal').innerText = photo.focalLength || 'N/A';
-        document.getElementById('modalCamera').innerText = photo.cameraModel || 'N/A';
-        document.getElementById('modalLens').innerText = photo.lensModel || 'N/A';
-        document.getElementById('modalCounter').innerText = (index + 1) + ' / ' + allPhotos.length;
-
-        document.getElementById('modalPrev').disabled = index === 0;
-        document.getElementById('modalNext').disabled = index === allPhotos.length - 1;
+    function getScrollableAncestor(element) {
+        return element.closest('.gallery-grid');
     }
 
-    function openPhotoModal(photoId) {
-        buildPhotoList();
-        var index = allPhotos.findIndex(function(p) { return p.id === photoId; });
-        if (index === -1) return;
-        currentModalIndex = index;
-        populateModal(allPhotos[index], index);
-        var myModal = new bootstrap.Modal(document.getElementById('photoModal'));
-        myModal.show();
+    function isAtScrollBoundary(container, direction) {
+        if (!container) return true;
+        const top = container.scrollTop <= 0;
+        const bottom = container.scrollTop + container.clientHeight >= container.scrollHeight - 1;
+        return direction > 0 ? bottom : top;
+    }
+
+    function getPhotosForPage(page) {
+        const config = pageConfigs[page];
+        if (!config || !config.grid) return [];
+        return config.category ? photoStore.filter(photo => photo.category === config.category) : photoStore;
+    }
+
+    function populateGrid(targetId, photos) {
+        const grid = document.getElementById(targetId);
+        if (!grid) return;
+        grid.innerHTML = photos.map(photo => `
+            <article class="photo-card" tabindex="0" role="button" onclick="openPhotoModal(${photoStore.indexOf(photo)})" onkeydown="if(event.key==='Enter'){openPhotoModal(${photoStore.indexOf(photo)})}">
+                <img src="${photo.src}" alt="${photo.title || 'Portfolio image'}">
+                <div class="photo-meta">
+                    <h3>${photo.title || 'Untitled'}</h3>
+                    <span>${photo.category || 'Portfolio'}</span>
+                </div>
+            </article>
+        `).join('');
+    }
+
+    function goToPage(page) {
+        page = Math.max(1, Math.min(totalPages, page));
+        activePage = page;
+        updateBookTransform(page);
+        const config = pageConfigs[page];
+        if (config && config.grid) {
+            populateGrid(config.grid, getPhotosForPage(page));
+        }
+    }
+
+    function changePage(page) {
+        if (isAnimating || page < 1 || page > totalPages || page === activePage) return;
+        isAnimating = true;
+        goToPage(page);
+        setTimeout(() => { isAnimating = false; }, 900);
+    }
+
+    function handleWheel(event) {
+        if (isAnimating) {
+            event.preventDefault();
+            return;
+        }
+
+        const delta = Math.sign(event.deltaY);
+        if (delta === 0) return;
+
+        const scrollable = getScrollableAncestor(event.target);
+        if (scrollable && !isAtScrollBoundary(scrollable, delta)) {
+            return;
+        }
+
+        event.preventDefault();
+        if (delta === 1) changePage(activePage + 1);
+        if (delta === -1) changePage(activePage - 1);
+    }
+
+    function handleTouchStart(event) {
+        touchStartY = event.touches[0].clientY;
+        touchScrollable = getScrollableAncestor(event.target);
+    }
+
+    function handleTouchMove(event) {
+        if (touchStartY === null || isAnimating) return;
+        const delta = touchStartY - event.touches[0].clientY;
+        if (Math.abs(delta) > 60) {
+            const direction = Math.sign(delta);
+            if (touchScrollable && !isAtScrollBoundary(touchScrollable, direction)) {
+                return;
+            }
+            event.preventDefault();
+            if (delta > 0) changePage(activePage + 1);
+            else changePage(activePage - 1);
+            touchStartY = null;
+            touchScrollable = null;
+        }
+    }
+
+    function openPhotoModal(index) {
+        if (index < 0 || index >= photoStore.length) return;
+        activePhotoIndex = index;
+        const photo = photoStore[index];
+        document.getElementById('modal-image').src = photo.src;
+        document.getElementById('modal-title').textContent = photo.title || 'Untitled';
+        document.getElementById('modal-category').textContent = photo.category || 'Portfolio';
+        document.getElementById('modal-description').textContent = photo.description || 'No description provided.';
+        const editButton = document.getElementById('modal-edit');
+        const deleteButton = document.getElementById('modal-delete');
+        if (photo.edit) {
+            editButton.href = photo.edit;
+            editButton.classList.remove('d-none');
+            deleteButton.classList.remove('d-none');
+            deleteButton.onclick = () => confirmDelete(photo);
+        } else {
+            editButton.classList.add('d-none');
+            deleteButton.classList.add('d-none');
+        }
+        document.getElementById('modal-backdrop').classList.add('visible');
+        document.getElementById('photo-modal').classList.add('visible');
+    }
+
+    function closeModal() {
+        document.getElementById('modal-backdrop').classList.remove('visible');
+        document.getElementById('photo-modal').classList.remove('visible');
     }
 
     function navigateModal(direction) {
-        var newIndex = currentModalIndex + direction;
-        if (newIndex < 0 || newIndex >= allPhotos.length) return;
-        currentModalIndex = newIndex;
-        // Fade image out then in
-        var img = document.getElementById('modalImg');
-        img.style.opacity = '0';
-        img.style.transition = 'opacity 0.15s ease';
-        setTimeout(function() {
-            populateModal(allPhotos[currentModalIndex], currentModalIndex);
-            img.style.opacity = '1';
-        }, 150);
+        openPhotoModal((activePhotoIndex + direction + photoStore.length) % photoStore.length);
     }
 
-    // Keyboard arrow navigation
-    document.addEventListener('keydown', function(e) {
-        var modal = document.getElementById('photoModal');
-        if (!modal.classList.contains('show')) return;
-        if (e.key === 'ArrowLeft') navigateModal(-1);
-        if (e.key === 'ArrowRight') navigateModal(1);
-    });
+    function confirmDelete(photo) {
+        if (!confirm('Delete this photo?')) return;
+        if (photo.deleteAction) {
+            window.location.href = photo.deleteAction;
+        }
+    }
 
-    // ── DRAG & DROP ──
-    var dropZone = document.getElementById('dropZone');
-    var fileInput = document.getElementById('fileInput');
-    if (dropZone && fileInput) {
-        dropZone.addEventListener('dragover', function(e) {
-            e.preventDefault();
-            dropZone.classList.add('dragover');
-        });
-        dropZone.addEventListener('dragleave', function() {
-            dropZone.classList.remove('dragover');
-        });
-        dropZone.addEventListener('drop', function(e) {
-            e.preventDefault();
-            dropZone.classList.remove('dragover');
-            var files = e.dataTransfer.files;
-            if (files.length > 0) {
-                fileInput.files = files;
-                showFilename(files[0].name);
+    document.addEventListener('DOMContentLoaded', () => {
+        goToPage(1);
+        Object.keys(pageConfigs).forEach(page => {
+            const config = pageConfigs[page];
+            if (config.grid) {
+                populateGrid(config.grid, getPhotosForPage(Number(page)));
             }
         });
-        fileInput.addEventListener('change', function() {
-            if (this.files.length > 0) showFilename(this.files[0].name);
-        });
-        function showFilename(name) {
-            var el = document.getElementById('dropZoneFilename');
-            el.textContent = '📎 ' + name;
-            el.style.display = 'block';
-        }
-    }
-
-    // ── TOAST AUTO-DISMISS ──
-    var serverToast = document.getElementById('serverToast');
-    if (serverToast) {
-        setTimeout(function() {
-            serverToast.style.animation = 'toastOut 0.3s ease forwards';
-            setTimeout(function() { serverToast.remove(); }, 300);
-        }, 3500);
-    }
-
-    function showToast(msg, type) {
-        var container = document.getElementById('toastContainer');
-        var el = document.createElement('div');
-        el.className = 'toast-item ' + type;
-        el.innerHTML = (type === 'success' ? '✓ ' : '✕ ') + msg;
-        container.appendChild(el);
-        setTimeout(function() {
-            el.style.animation = 'toastOut 0.3s ease forwards';
-            setTimeout(function() { el.remove(); }, 300);
-        }, 3500);
-    }
-
-    // ── PHOTO PROTECTION ──
-    document.addEventListener('contextmenu', function(e) {
-        if (e.target.tagName === 'IMG') e.preventDefault();
     });
-    document.addEventListener('dragstart', function(e) {
-        if (e.target.tagName === 'IMG') e.preventDefault();
+    document.addEventListener('wheel', handleWheel, { passive: false });
+    document.addEventListener('touchstart', handleTouchStart, { passive: false });
+    document.addEventListener('touchmove', handleTouchMove, { passive: false });
+    document.addEventListener('keydown', event => {
+        if (event.key === 'ArrowDown') changePage(activePage + 1);
+        if (event.key === 'ArrowUp') changePage(activePage - 1);
     });
-    document.addEventListener('keydown', function(e) {
-        if ((e.ctrlKey || e.metaKey) && ['s','S','u','U'].includes(e.key)) e.preventDefault();
-    });
-    document.addEventListener('keyup', function(e) {
-        if (e.key === 'PrintScreen') {
-            document.body.style.filter = 'blur(20px)';
-            setTimeout(function() { document.body.style.filter = ''; }, 350);
-        }
-    });
-    document.addEventListener('visibilitychange', function() {
-        if (document.hidden) {
-            document.body.style.filter = 'blur(20px)';
-        } else {
-            setTimeout(function() { document.body.style.filter = ''; }, 200);
-        }
-    });
-
-
 </script>
-
-<footer class="mt-5 py-5 border-top">
-    <div class="container text-center">
-        <div class="footer-eyebrow">Get In Touch</div>
-        <div class="footer-name mb-2">June Chrysler Mangyao</div>
-        <p class="footer-tagline mb-4">Available for portrait, street, and event photography bookings.</p>
-        <div class="d-flex justify-content-center gap-3 mb-4">
-            <a href="https://www.facebook.com/Master0fHokage69" target="_blank" class="btn btn-outline-light btn-sm d-flex align-items-center gap-2">
-                Facebook
-            </a>
-            <a href="https://www.instagram.com/june.krisluhhhh/" target="_blank" class="btn btn-outline-light btn-sm d-flex align-items-center gap-2">
-                Instagram
-            </a>
-        </div>
-        <div class="footer-copy">&copy; <span th:text="${#dates.year(#dates.createNow())}"></span> June Chrysler Mangyao. All photographs are protected and may not be reproduced.</div>
-    </div>
-</footer>
-
 </body>
 </html>

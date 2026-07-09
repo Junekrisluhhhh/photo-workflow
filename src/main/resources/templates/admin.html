@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel — Photo Workflow</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0b0a09;
+            --panel: #151311;
+            --panel-strong: #1f1d1a;
+            --text: #efe8dd;
+            --text-muted: #9c948b;
+            --accent: #c8a96e;
+            --accent-soft: rgba(200,169,110,0.18);
+            --border: rgba(255,255,255,0.08);
+        }
+
+        * { box-sizing: border-box; }
+        html, body { min-height: 100%; }
+        body {
+            margin: 0;
+            font-family: 'DM Sans', 'Segoe UI', sans-serif;
+            background: linear-gradient(180deg, #090806 0%, #11100d 100%);
+            color: var(--text);
+        }
+
+        a { color: inherit; text-decoration: none; }
+
+        /* Header */
+        .admin-header {
+            background: rgba(10,9,8,0.88);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .admin-header h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.8rem;
+            letter-spacing: 0.12em;
+            color: var(--accent);
+            margin: 0;
+            text-transform: uppercase;
+        }
+
+        .admin-nav {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn {
+            border-radius: 4px;
+            letter-spacing: 0.08em;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            padding: 0.6rem 1.2rem;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+        }
+
+        .btn:hover {
+            background: var(--accent-soft);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: var(--bg);
+            border-color: var(--accent);
+        }
+
+        .btn-primary:hover {
+            background: #dab86a;
+            border-color: #dab86a;
+        }
+
+        /* Main Container */
+        .admin-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+        }
+
+        /* Upload Section */
+        .upload-section {
+            background: rgba(20,18,16,0.6);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .upload-section h2 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.5rem;
+            margin: 0 0 1.5rem;
+            color: var(--text);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.8rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 0.6rem;
+            font-weight: 400;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background: var(--panel-strong);
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.95rem;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(200, 169, 110, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .upload-btn {
+            background: var(--accent);
+            color: var(--bg);
+            border: none;
+            padding: 0.8rem 2rem;
+            font-size: 0.8rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+        }
+
+        .upload-btn:hover {
+            background: #dab86a;
+        }
+
+        /* Photos Grid */
+        .photos-section h2 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: var(--text);
+        }
+
+        .photos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .photo-card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .photo-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-4px);
+        }
+
+        .photo-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .photo-info {
+            padding: 1rem;
+        }
+
+        .photo-title {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+            font-size: 0.95rem;
+        }
+
+        .photo-category {
+            font-size: 0.78rem;
+            color: var(--accent);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin-bottom: 0.75rem;
+        }
+
+        .photo-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .photo-actions a,
+        .photo-actions button {
+            flex: 1;
+            padding: 0.6rem 0.8rem;
+            font-size: 0.7rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text);
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+            text-decoration: none;
+        }
+
+        .photo-actions a:hover,
+        .photo-actions button:hover {
+            background: var(--accent-soft);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .delete-btn {
+            color: #e0a0a0;
+            border-color: #4a2424;
+        }
+
+        .delete-btn:hover {
+            background: rgba(160, 80, 80, 0.2);
+            border-color: #a0a0a0;
+        }
+
+        /* Toast Messages */
+        .toast-container {
+            position: fixed;
+            top: 2rem;
+            right: 2rem;
+            z-index: 1000;
+        }
+
+        .toast {
+            background: rgba(20,18,16,0.95);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1rem;
+            min-width: 300px;
+            animation: slideIn 0.3s ease;
+        }
+
+        .toast.success {
+            border-color: #2a4a2a;
+            background: rgba(100, 140, 100, 0.2);
+            color: #a0e0a0;
+        }
+
+        .toast.error {
+            border-color: #4a2424;
+            background: rgba(160, 80, 80, 0.2);
+            color: #e0a0a0;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--text-muted);
+        }
+
+        .empty-state p {
+            font-size: 1rem;
+            margin: 0;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            .photos-grid {
+                grid-template-columns: 1fr;
+            }
+            .admin-header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<header class="admin-header">
+    <h1>Admin Dashboard</h1>
+    <div class="admin-nav">
+        <a href="/" class="btn">View Gallery</a>
+        <form action="/logout" method="post" style="display: inline;">
+            <button type="submit" class="btn">Logout</button>
+        </form>
+    </div>
+</header>
+
+<div class="admin-container">
+    <!-- Upload Section -->
+    <div class="upload-section">
+        <h2>Add New Photo</h2>
+        <form action="/upload" method="post" enctype="multipart/form-data">
+            <div class="form-group">
+                <label class="form-label" for="file">Select Photo</label>
+                <input type="file" class="form-control" id="file" name="file" accept="image/*" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="categoryName">Category</label>
+                <select class="form-control" id="categoryName" name="categoryName" required>
+                    <option value="">Choose a category</option>
+                    <option value="Street">Street</option>
+                    <option value="Portrait">Portrait</option>
+                    <option value="Festival">Festival</option>
+                    <option value="Landscape">Landscape</option>
+                    <option value="Wildlife">Wildlife</option>
+                </select>
+            </div>
+
+            <button type="submit" class="upload-btn">Upload Photo</button>
+        </form>
+    </div>
+
+    <!-- Photos List -->
+    <div class="photos-section">
+        <h2>Your Photos</h2>
+
+        <div th:if="${photos.isEmpty()}" class="empty-state">
+            <p>No photos yet. Upload your first photo above!</p>
+        </div>
+
+        <div class="photos-grid" th:if="${!photos.isEmpty()}">
+            <div class="photo-card" th:each="photo : ${photos}">
+                <img th:src="@{/photo/{id}(id=${photo.id})}" alt="Photo">
+                <div class="photo-info">
+                    <div class="photo-category" th:text="${photo.category}">Category</div>
+                    <div class="photo-title" th:text="${photo.fileName}">Photo Title</div>
+                    <div class="photo-actions">
+                        <a th:href="@{/edit/{id}(id=${photo.id})}" class="edit-link">Edit</a>
+                        <form th:action="@{/delete/{id}(id=${photo.id})}" method="post" style="flex: 1;">
+                            <button type="submit" class="delete-btn" onclick="return confirm('Are you sure?')">Delete</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Toast Messages -->
+<div class="toast-container">
+    <div class="toast success" th:if="${toastMsg}" th:text="${toastMsg}"></div>
+</div>
+
+<script>
+    // Auto-hide toast messages after 3 seconds
+    const toasts = document.querySelectorAll('.toast');
+    toasts.forEach(toast => {
+        setTimeout(() => {
+            toast.style.animation = 'slideIn 0.3s ease reverse';
+            setTimeout(() => toast.remove(), 300);
+        }, 3000);
+    });
+</script>
+</body>
+</html>

@@ -19,12 +19,12 @@ public class SecurityConfig {
             .csrf(csrf -> csrf.disable())
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/", "/photo/**", "/images/**", "/css/**", "/js/**", "/login").permitAll()
-                .requestMatchers("/upload", "/delete/**", "/edit/**").hasRole("ADMIN")
+                .requestMatchers("/admin", "/upload", "/delete/**", "/edit/**").hasRole("ADMIN")
                 .anyRequest().authenticated()
             )
             .formLogin(login -> login
                 .loginPage("/login")
-                .defaultSuccessUrl("/", true)
+                .defaultSuccessUrl("/admin", true)
                 .permitAll()
             )
             .logout(logout -> logout.logoutSuccessUrl("/"));

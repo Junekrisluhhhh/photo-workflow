@@ -9,6 +9,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
     <style>
+        /* Color Variables */
         :root {
             --bg: #0b0a09;
             --panel: #151311;
@@ -19,8 +20,14 @@
             --accent-soft: rgba(200,169,110,0.18);
             --border: rgba(255,255,255,0.08);
         }
-        * { box-sizing: border-box; }
-        html, body { min-height: 100%; }
+
+        /* Global Styles */
+        * {
+            box-sizing: border-box;
+        }
+        html, body {
+            min-height: 100%;
+        }
         body {
             margin: 0;
             font-family: 'DM Sans', 'Segoe UI', sans-serif;
@@ -28,87 +35,365 @@
             color: var(--text);
             overflow: hidden;
         }
-        a { color: inherit; text-decoration: none; }
-        .navbar { background: rgba(10,9,8,0.88); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(255,255,255,0.08); }
-        .navbar-brand { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.1rem, 2.4vw, 1.4rem); letter-spacing: 0.12em; color: var(--accent); text-transform: uppercase; }
-        .navbar .btn { border-radius: 999px; letter-spacing: 0.12em; font-size: 0.72rem; text-transform: uppercase; padding: 0.55rem 1rem; }
-        .hero { padding: 4.5rem 1.5rem 2rem; text-align: center; }
-        .hero-eyebrow { display: inline-block; color: var(--accent); text-transform: uppercase; letter-spacing: 0.28em; font-size: 0.72rem; margin-bottom: 1rem; }
-        .hero-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(2.8rem, 6vw, 4.6rem); line-height: 1.02; margin: 0 auto 1rem; max-width: 760px; }
-        .hero-title em { color: white; font-style: italic; }
-        .hero-copy { max-width: 660px; margin: 0 auto; color: var(--text-muted); line-height: 1.75; font-size: 0.98rem; }
-        .book-shell { position: relative; width: 100%; height: calc(100vh - 5rem); margin: 0 auto; overflow: hidden; }
-        .book { display: flex; width: 700vw; height: 100%; transition: transform 0.9s ease; position: relative; will-change: transform; }
-        .page { width: 100vw; flex: 0 0 100vw; min-width: 100vw; min-height: 100vh; height: 100vh; background: linear-gradient(180deg, rgba(20,18,16,0.96), rgba(16,14,12,0.94)); border-radius: 0; border: none; box-shadow: none; padding: 2.5rem 2rem; display: grid; grid-template-rows: auto 1fr; gap: 1.5rem; opacity: 1; pointer-events: auto; overflow: hidden; }
-        .page-inner { display: grid; gap: 1.6rem; min-height: 0; }
-        .hero-page { align-items: center; justify-items: center; text-align: center; }
-        .hero-page .hero-links { display: grid; gap: 1rem; justify-items: center; }
-        .hero-page .links-row { display: grid; grid-template-columns: repeat(2, minmax(0, max-content)); gap: 1rem; justify-content: center; }
-        .hero-page .hero-copy { max-width: 760px; margin: 0 auto; color: var(--text-muted); }
-        .page h2, .hero-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(2rem, 3vw, 3rem); margin: 0; }
-        .page p, .hero-copy { color: var(--text-muted); line-height: 1.8; }
-        .gallery-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.3rem; max-height: calc(100vh - 14rem); overflow-y: auto; }
-        .gallery-grid::-webkit-scrollbar { width: 8px; }
-        .gallery-grid::-webkit-scrollbar-thumb { background: rgba(200,169,110,0.24); border-radius: 999px; }
-        .page p, .hero-copy { color: var(--text-muted); line-height: 1.8; }
-        .gallery-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.3rem; }
-        .photo-card { position: relative; overflow: hidden; border-radius: 18px; border: 1px solid rgba(255,255,255,0.05); background: #0f0d0b; cursor: pointer; transition: transform 0.35s ease, border-color 0.35s ease; }
-        .photo-card:hover { transform: translateY(-5px); border-color: rgba(200,169,110,0.32); }
-        .photo-card img { width: 100%; height: 100%; min-height: 280px; object-fit: cover; display: block; }
-        .photo-meta { position: absolute; bottom: 1.2rem; left: 1.2rem; right: 1.2rem; z-index: 2; color: #f7f1e5; }
-        .photo-meta h3 { margin: 0 0 0.25rem; font-size: 1.05rem; line-height: 1.15; }
-        .photo-meta span { font-size: 0.78rem; color: rgba(255,255,255,0.75); letter-spacing: 0.08em; }
-        .photo-card::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 38%, rgba(0,0,0,0.55) 100%); pointer-events: none; }
-        .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.75); opacity: 0; pointer-events: none; transition: opacity 0.2s ease; z-index: 200; }
-        .modal-backdrop.visible { opacity: 1; pointer-events: auto; }
-        .modal-panel { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.96); width: min(940px, calc(100% - 2rem)); max-height: calc(100vh - 3rem); background: #11100f; border: 1px solid rgba(255,255,255,0.08); border-radius: 24px; box-shadow: 0 40px 110px rgba(0,0,0,0.45); overflow: hidden; opacity: 0; pointer-events: none; z-index: 210; transition: all 0.24s ease; }
-        .modal-panel.visible { opacity: 1; pointer-events: auto; transform: translate(-50%, -50%) scale(1); }
-        .modal-content { padding: 2rem; display: grid; gap: 1.5rem; }
-        .modal-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
-        .modal-title { margin: 0; font-family: 'Cormorant Garamond', serif; font-size: 1.75rem; }
-        .modal-category { color: var(--accent); font-size: 0.78rem; letter-spacing: 0.18em; text-transform: uppercase; }
-        .modal-detail { display: grid; gap: 1rem; }
-        .modal-detail p { margin: 0; color: var(--text-muted); line-height: 1.75; }
-        .modal-actions { display: flex; flex-wrap: wrap; gap: 0.9rem; }
-        .modal-action, .modal-close { border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.04); color: var(--text); border-radius: 999px; padding: 0.6rem 1rem; cursor: pointer; transition: all 0.2s ease; }
-        .modal-action:hover, .modal-close:hover { background: rgba(200,169,110,0.12); }
-        .admin-panel { margin-top: 2rem; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; padding: 1.6rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
-        .admin-panel h4 { margin: 0; font-family: 'Cormorant Garamond', serif; font-size: 0.9rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); }
-        .admin-panel .btn { min-width: 160px; }
-        .d-none { display: none !important; }
-        @media (max-width: 980px) { .page { grid-template-columns: 1fr; padding: 2rem; } .gallery-grid { grid-template-columns: 1fr; } .book-shell { min-height: auto; } }
-        @media (max-width: 600px) { .hero { padding-top: 3rem; } .hero-copy { font-size: 0.95rem; } }
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        /* Navigation */
+        .navbar {
+            display: none;
+        }
+        .navbar-brand {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(1.1rem, 2.4vw, 1.4rem);
+            letter-spacing: 0.12em;
+            color: var(--accent);
+            text-transform: uppercase;
+        }
+        .navbar .btn {
+            border-radius: 999px;
+            letter-spacing: 0.12em;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            padding: 0.55rem 1rem;
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 4.5rem 1.5rem 2rem;
+            text-align: center;
+        }
+        .hero-eyebrow {
+            display: inline-block;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 0.28em;
+            font-size: 1.0rem;
+            margin-bottom: 2.5rem;
+        }
+        .hero-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(7rem, 15vw, 10rem);
+            line-height: 1.02;
+            margin: 0 auto 1.5rem;
+            max-width: 760px;
+            color: var(--accent);
+            cursor: pointer;
+            transition: opacity 0.3s ease;
+        }
+        .hero-title:hover {
+            opacity: 0.8;
+        }
+        .hero-title a {
+            color: inherit;
+            text-decoration: none;
+        }
+        .hero-title em {
+            color: white;
+            font-style: italic;
+        }
+        .hero-copy {
+            max-width: 660px;
+            margin: 0 auto;
+            color: var(--text-muted);
+            line-height: 1.75;
+            font-size: 1.0rem;
+        }
+
+        /* Book Shell and Pages */
+        .book-shell {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            margin: 0 auto;
+            overflow: hidden;
+        }
+        .book {
+            display: flex;
+            width: 700vw;
+            height: 100%;
+            transition: transform 0.9s ease;
+            position: relative;
+            will-change: transform;
+        }
+        .page {
+            width: 100vw;
+            flex: 0 0 100vw;
+            min-width: 100vw;
+            min-height: 100vh;
+            height: 100vh;
+            background: linear-gradient(180deg, rgba(20,18,16,0.96), rgba(16,14,12,0.94));
+            border-radius: 0;
+            border: none;
+            box-shadow: none;
+            padding: 2.5rem 2rem;
+            display: grid;
+            grid-template-rows: auto 1fr;
+            gap: 1.5rem;
+            opacity: 1;
+            pointer-events: auto;
+            overflow: hidden;
+        }
+        .page-inner {
+            display: grid;
+            gap: 1.6rem;
+            min-height: 0;
+        }
+        .page h2, .hero-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(2rem, 3vw, 3rem);
+            margin: 0;
+        }
+        .page p, .hero-copy {
+            color: var(--text-muted);
+            line-height: 1.8;
+        }
+
+        /* Hero Page */
+        .hero-page {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+        .hero-page .page-inner {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1.6rem;
+            width: 100%;
+        }
+        .hero-page .hero-links {
+            display: grid;
+            gap: 1rem;
+            justify-items: center;
+        }
+        .hero-page .hero-copy {
+            max-width: 760px;
+            margin: 0 auto;
+            color: var(--text-muted);
+        }
+
+        /* Gallery Grid */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1.3rem;
+            max-height: calc(100vh - 14rem);
+            overflow-y: auto;
+        }
+        .gallery-grid::-webkit-scrollbar {
+            width: 8px;
+        }
+        .gallery-grid::-webkit-scrollbar-thumb {
+            background: rgba(200,169,110,0.24);
+            border-radius: 999px;
+        }
+
+        /* Photo Cards */
+        .photo-card {
+            position: relative;
+            overflow: hidden;
+            border-radius: 18px;
+            border: 1px solid rgba(255,255,255,0.05);
+            background: #0f0d0b;
+            cursor: pointer;
+            transition: transform 0.35s ease, border-color 0.35s ease;
+        }
+        .photo-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(200,169,110,0.32);
+        }
+        .photo-card img {
+            width: 100%;
+            height: 100%;
+            min-height: 280px;
+            object-fit: cover;
+            display: block;
+        }
+        .photo-card::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, transparent 38%, rgba(0,0,0,0.55) 100%);
+            pointer-events: none;
+        }
+        .photo-meta {
+            position: absolute;
+            bottom: 1.2rem;
+            left: 1.2rem;
+            right: 1.2rem;
+            z-index: 2;
+            color: #f7f1e5;
+        }
+        .photo-meta h3 {
+            margin: 0 0 0.25rem;
+            font-size: 1.05rem;
+            line-height: 1.15;
+        }
+        .photo-meta span {
+            font-size: 0.78rem;
+            color: rgba(255,255,255,0.75);
+            letter-spacing: 0.08em;
+        }
+
+        /* Modal Styles */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.75);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+            z-index: 200;
+        }
+        .modal-backdrop.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .modal-panel {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.96);
+            width: min(940px, calc(100% - 2rem));
+            max-height: calc(100vh - 3rem);
+            background: #11100f;
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 24px;
+            box-shadow: 0 40px 110px rgba(0,0,0,0.45);
+            overflow: hidden;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 210;
+            transition: all 0.24s ease;
+        }
+        .modal-panel.visible {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translate(-50%, -50%) scale(1);
+        }
+        .modal-content {
+            padding: 2rem;
+            display: grid;
+            gap: 1.5rem;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+        .modal-title {
+            margin: 0;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.75rem;
+        }
+        .modal-category {
+            color: var(--accent);
+            font-size: 0.78rem;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+        }
+        .modal-detail {
+            display: grid;
+            gap: 1rem;
+        }
+        .modal-detail p {
+            margin: 0;
+            color: var(--text-muted);
+            line-height: 1.75;
+        }
+        .modal-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.9rem;
+        }
+        .modal-action, .modal-close {
+            border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.04);
+            color: var(--text);
+            border-radius: 999px;
+            padding: 0.6rem 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .modal-action:hover, .modal-close:hover {
+            background: rgba(200,169,110,0.12);
+        }
+
+        /* Admin Panel */
+        .admin-panel {
+            margin-top: 2rem;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 18px;
+            padding: 1.6rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+        .admin-panel h4 {
+            margin: 0;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 0.9rem;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--accent);
+        }
+        .admin-panel .btn {
+            min-width: 160px;
+        }
+
+        /* Utilities */
+        .d-none {
+            display: none !important;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 980px) {
+            .page {
+                grid-template-columns: 1fr;
+                padding: 2rem;
+            }
+            .gallery-grid {
+                grid-template-columns: 1fr;
+            }
+            .book-shell {
+                min-height: auto;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .hero {
+                padding-top: 3rem;
+            }
+            .hero-copy {
+                font-size: 0.95rem;
+            }
+        }
     </style>
 </head>
 <body>
-<nav class="navbar navbar-expand-lg px-4">
-    <div class="container-fluid">
-        <a class="navbar-brand" th:href="@{/}">June Mangyao</a>
-        <div class="d-flex gap-2">
-            <a class="btn btn-outline-light" th:href="@{/gallery}">Portfolio</a>
-            <a class="btn btn-outline-light" th:href="@{/about}">About</a>
-            <a class="btn btn-outline-light" th:href="@{/contact}">Contact</a>
-        </div>
-    </div>
-</nav>
-
-
-
 
 <div class="book-shell px-4">
     <div class="book" id="book">
         <section class="page visible" data-page="1">
             <div class="page-inner hero-page">
                 <div>
-                    <p class="hero-eyebrow">Curated Visual Journeys</p>
-                    <h2 class="hero-title">A premium portfolio experience with <em>carousel motion</em></h2>
-                    <p class="hero-copy">This page introduces my photography, my story, and where to follow my latest work. Scroll once to turn the page and explore Street, Portrait, Festival, Landscape, Wildlife, and the complete gallery.</p>
+                    <h2 class="hero-title"><a th:href="@{/login}">June Chrysler Mangyao</a></h2>
+                    <p class="hero-eyebrow">Documenting life, exactly as it unfolds.</p>
+                    <p class="hero-copy">Passionate about the art of the candid frame. I use my lens to freeze authentic human experiences and everyday realities, creating a permanent record of the transient world around us.</p>
                 </div>
                 <div class="hero-links">
-                    <p>Follow me:</p>
+                    <p>My Socials:</p>
                     <div class="links-row">
-                        <a href="https://www.instagram.com" target="_blank" rel="noopener noreferrer" class="btn btn-outline-light">Instagram</a>
-                        <a href="https://www.facebook.com" target="_blank" rel="noopener noreferrer" class="btn btn-outline-light">Facebook</a>
+                        <a href="https://www.instagram.com/june.krisluhhhh/" target="_blank" rel="noopener noreferrer" class="btn btn-outline-light">Instagram</a>
+                        <a href="https://www.facebook.com/Master0fHokage69/" target="_blank" rel="noopener noreferrer" class="btn btn-outline-light">Facebook</a>
                     </div>
                 </div>
             </div>

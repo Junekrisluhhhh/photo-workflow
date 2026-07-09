@@ -221,7 +221,7 @@ public class PhotoController {
             redirectAttributes.addFlashAttribute("toastMsg", "Please select a file to upload.");
             redirectAttributes.addFlashAttribute("toastType", "error");
         }
-        return "redirect:/";
+        return "redirect:/admin";
     }
 
     @PostMapping("/edit/{id}")
@@ -241,7 +241,7 @@ public class PhotoController {
         photoRepository.save(photo);
         redirectAttributes.addFlashAttribute("toastMsg", "Photo updated successfully!");
         redirectAttributes.addFlashAttribute("toastType", "success");
-        return "redirect:/";
+        return "redirect:/admin";
     }
 
     @GetMapping("/delete/{id}")
@@ -257,7 +257,7 @@ public class PhotoController {
         photoRepository.deleteById(id);
         redirectAttributes.addFlashAttribute("toastMsg", "Photo removed from collection.");
         redirectAttributes.addFlashAttribute("toastType", "success");
-        return "redirect:/";
+        return "redirect:/admin";
     }
 
     @GetMapping("/login")
@@ -272,5 +272,12 @@ public class PhotoController {
             }
         }
         return "login";
+    }
+
+    @GetMapping("/admin")
+    public String adminDashboard(Model model) {
+        List<Photo> photos = photoRepository.findAll();
+        model.addAttribute("photos", photos);
+        return "admin";
     }
 }

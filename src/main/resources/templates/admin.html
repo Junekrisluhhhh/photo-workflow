@@ -1,405 +1,677 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Panel — Photo Workflow</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
     <style>
-        :root {
-            --bg: #0b0a09;
-            --panel: #151311;
-            --panel-strong: #1f1d1a;
-            --text: #efe8dd;
-            --text-muted: #9c948b;
-            --accent: #c8a96e;
-            --accent-soft: rgba(200,169,110,0.18);
-            --border: rgba(255,255,255,0.08);
-        }
+    :root {
+        --gold:       #c8a96e;
+        --gold-dim:   rgba(200,169,110,0.10);
+        --surface:    #0c0c0b;
+        --surface-2:  #141312;
+        --surface-3:  #1c1b19;
+        --surface-4:  #242321;
+        --border:     #272523;
+        --text:       #ede9e2;
+        --text-muted: #7f7b76;
+        --text-ghost: #48453f;
+        --red-dim:    rgba(180,80,80,0.1);
+        --red-border: #4a2020;
+    }
 
-        * { box-sizing: border-box; }
-        html, body { min-height: 100%; }
-        body {
-            margin: 0;
-            font-family: 'DM Sans', 'Segoe UI', sans-serif;
-            background: linear-gradient(180deg, #090806 0%, #11100d 100%);
-            color: var(--text);
-        }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+        background: var(--surface);
+        color: var(--text);
+        font-family: 'DM Sans', sans-serif;
+        font-weight: 300;
+        -webkit-font-smoothing: antialiased;
+        min-height: 100vh;
+    }
+    a { text-decoration: none; color: inherit; }
 
-        a { color: inherit; text-decoration: none; }
+    /* ── NAVBAR ────────────────────────────────────────────────────────── */
+    .navbar {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 clamp(1rem, 4vw, 2.5rem);
+        height: 56px;
+        background: rgba(12,12,11,0.92);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border);
+    }
+    .nav-brand {
+        font-family: 'Cormorant Garamond', serif;
+        font-weight: 500;
+        font-size: 0.9rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+    }
+    .admin-badge {
+        font-size: 0.52rem;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--gold);
+        border: 1px solid rgba(200,169,110,0.3);
+        padding: 2px 7px;
+        border-radius: 2px;
+    }
+    .nav-actions { display: flex; align-items: center; gap: 0.6rem; }
+    .btn {
+        font-size: 0.65rem;
+        font-weight: 400;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        padding: 0.35rem 0.9rem;
+        border-radius: 2px;
+        border: 1px solid var(--border);
+        color: var(--text-muted);
+        cursor: pointer;
+        transition: all 0.2s;
+        background: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+    }
+    .btn:hover { border-color: var(--text-muted); color: var(--text); background: var(--surface-3); }
+    .btn.gold  { border-color: rgba(200,169,110,0.4); color: var(--gold); }
+    .btn.gold:hover  { background: var(--gold-dim); border-color: var(--gold); }
+    .btn.danger      { border-color: var(--red-border); color: #b07070; }
+    .btn.danger:hover { background: var(--red-dim); border-color: #5a2f2f; color: #d09090; }
 
-        /* Header */
-        .admin-header {
-            background: rgba(10,9,8,0.88);
-            backdrop-filter: blur(10px);
-            border-bottom: 1px solid var(--border);
-            padding: 1.5rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
+    /* ── LAYOUT ────────────────────────────────────────────────────────── */
+    .container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 2rem clamp(1rem, 4vw, 2.5rem) 4rem;
+    }
 
-        .admin-header h1 {
-            font-family: 'Cormorant Garamond', serif;
-            font-size: 1.8rem;
-            letter-spacing: 0.12em;
-            color: var(--accent);
-            margin: 0;
-            text-transform: uppercase;
-        }
+    /* ── PAGE HEADING ──────────────────────────────────────────────────── */
+    .page-head {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-bottom: 2rem;
+        padding-bottom: 1.25rem;
+        border-bottom: 1px solid var(--border);
+    }
+    .page-title {
+        font-family: 'Cormorant Garamond', serif;
+        font-weight: 400;
+        font-size: clamp(1.5rem, 4vw, 2.1rem);
+        color: var(--text);
+    }
+    .page-sub {
+        font-size: 0.78rem;
+        color: var(--text-ghost);
+        margin-top: 0.2rem;
+    }
+    .stats {
+        display: flex;
+        gap: 1.5rem;
+        flex-wrap: wrap;
+    }
+    .stat {
+        text-align: right;
+    }
+    .stat-val {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.7rem;
+        font-weight: 300;
+        color: var(--gold);
+        line-height: 1;
+    }
+    .stat-lbl {
+        font-size: 0.6rem;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--text-ghost);
+        margin-top: 0.2rem;
+    }
 
-        .admin-nav {
-            display: flex;
-            gap: 1rem;
-        }
+    /* ── UPLOAD PANEL ──────────────────────────────────────────────────── */
+    .upload-panel {
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        padding: 1.5rem 1.75rem;
+        margin-bottom: 2rem;
+    }
+    .panel-title {
+        font-size: 0.62rem;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: var(--gold);
+        font-weight: 500;
+        margin-bottom: 1.1rem;
+    }
+    .upload-form {
+        display: flex;
+        gap: 0.85rem;
+        flex-wrap: wrap;
+        align-items: flex-end;
+    }
+    .field { display: flex; flex-direction: column; gap: 0.3rem; }
+    .field label {
+        font-size: 0.6rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--text-ghost);
+    }
+    .field input,
+    .field select {
+        background: var(--surface-3);
+        border: 1px solid var(--border);
+        color: var(--text);
+        font-family: 'DM Sans', sans-serif;
+        font-size: 0.82rem;
+        padding: 0.45rem 0.75rem;
+        border-radius: 2px;
+        outline: none;
+        transition: border-color 0.2s;
+        -webkit-appearance: none;
+    }
+    .field input:focus,
+    .field select:focus { border-color: var(--gold); }
+    .field select option { background: var(--surface-3); }
+    .field input::placeholder { color: var(--text-ghost); }
 
-        .btn {
-            border-radius: 4px;
-            letter-spacing: 0.08em;
-            font-size: 0.75rem;
-            text-transform: uppercase;
-            padding: 0.6rem 1.2rem;
-            border: 1px solid var(--border);
-            background: transparent;
-            color: var(--text);
-            cursor: pointer;
-            transition: all 0.2s ease;
-            text-decoration: none;
-        }
+    /* Drop zone */
+    .drop-zone {
+        position: relative;
+        border: 1px dashed var(--border);
+        border-radius: 3px;
+        padding: 0.65rem 1.1rem;
+        background: var(--surface-3);
+        cursor: pointer;
+        transition: border-color 0.2s, background 0.2s;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        min-width: 200px;
+    }
+    .drop-zone:hover, .drop-zone.dragover { border-color: var(--gold); background: var(--gold-dim); }
+    .drop-zone input[type="file"] {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        cursor: pointer;
+        width: 100%;
+        height: 100%;
+    }
+    .drop-icon { opacity: 0.45; font-size: 0.9rem; }
+    .drop-text { font-size: 0.78rem; color: var(--text-muted); }
+    .drop-filename { font-size: 0.72rem; color: var(--gold); display: none; }
 
-        .btn:hover {
-            background: var(--accent-soft);
-            border-color: var(--accent);
-            color: var(--accent);
-        }
+    .btn-upload {
+        background: var(--gold);
+        color: #14120c;
+        font-size: 0.68rem;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        padding: 0.48rem 1.2rem;
+        border-radius: 2px;
+        border: none;
+        cursor: pointer;
+        transition: background 0.2s;
+        white-space: nowrap;
+    }
+    .btn-upload:hover { background: #d8bb82; }
 
-        .btn-primary {
-            background: var(--accent);
-            color: var(--bg);
-            border-color: var(--accent);
-        }
+    /* ── REORDER HINT ──────────────────────────────────────────────────── */
+    .reorder-hint {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.68rem;
+        color: var(--text-ghost);
+        margin-bottom: 1rem;
+    }
+    .reorder-hint svg { flex-shrink: 0; }
+    #reorder-status {
+        font-size: 0.65rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--gold);
+        display: none;
+        margin-left: auto;
+    }
 
-        .btn-primary:hover {
-            background: #dab86a;
-            border-color: #dab86a;
-        }
+    /* ── PHOTO GRID (drag-and-drop) ─────────────────────────────────────── */
+    .photo-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 1rem;
+    }
+    @media (max-width: 540px) {
+        .photo-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 0.65rem; }
+    }
 
-        /* Main Container */
-        .admin-container {
-            max-width: 1400px;
-            margin: 0 auto;
-            padding: 2rem 1.5rem;
-        }
+    /* Card wrapper */
+    .photo-card {
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: 3px;
+        overflow: hidden;
+        transition: border-color 0.2s, box-shadow 0.2s;
+        position: relative;
+    }
+    .photo-card:hover { border-color: #3a3733; }
 
-        /* Upload Section */
-        .upload-section {
-            background: rgba(20,18,16,0.6);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 2rem;
-            margin-bottom: 2rem;
-        }
+    /* Drag handle indicator */
+    .drag-handle {
+        position: absolute;
+        top: 8px;
+        left: 8px;
+        z-index: 5;
+        width: 22px;
+        height: 22px;
+        background: rgba(0,0,0,0.55);
+        border-radius: 2px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transition: opacity 0.2s;
+        cursor: grab;
+    }
+    .photo-card:hover .drag-handle { opacity: 1; }
+    .drag-handle svg { pointer-events: none; }
 
-        .upload-section h2 {
-            font-family: 'Cormorant Garamond', serif;
-            font-size: 1.5rem;
-            margin: 0 0 1.5rem;
-            color: var(--text);
-        }
+    /* Thumbnail — natural aspect ratio, no cropping */
+    .card-thumb {
+        width: 100%;
+        height: auto;       /* ← preserves aspect ratio */
+        display: block;
+        object-fit: contain;
+        background: var(--surface-3);
+        max-height: 240px;
+        object-fit: cover;  /* cover for admin thumbnails, lightbox shows full */
+    }
 
-        .form-group {
-            margin-bottom: 1.5rem;
-        }
+    /* Card body (edit form) */
+    .card-body {
+        padding: 0.75rem 0.85rem 0.85rem;
+    }
+    .card-filename {
+        font-size: 0.7rem;
+        color: var(--text-ghost);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        margin-bottom: 0.6rem;
+    }
+    .card-form { display: flex; flex-direction: column; gap: 0.4rem; }
+    .card-input, .card-select, .card-textarea {
+        width: 100%;
+        background: var(--surface-4);
+        border: 1px solid var(--border);
+        color: var(--text);
+        font-family: 'DM Sans', sans-serif;
+        font-size: 0.75rem;
+        padding: 0.38rem 0.55rem;
+        border-radius: 2px;
+        outline: none;
+        transition: border-color 0.2s;
+    }
+    .card-input::placeholder, .card-textarea::placeholder { color: var(--text-ghost); }
+    .card-input:focus, .card-select:focus, .card-textarea:focus { border-color: var(--gold); }
+    .card-select option { background: var(--surface-3); }
+    .card-textarea { resize: vertical; min-height: 48px; }
+    .card-actions { display: flex; gap: 0.4rem; margin-top: 0.3rem; }
+    .card-save {
+        flex: 1;
+        background: var(--gold); color: #14120c;
+        font-size: 0.62rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+        padding: 0.35rem 0; border-radius: 2px; border: none; cursor: pointer; transition: background 0.2s;
+    }
+    .card-save:hover { background: #d8bb82; }
+    .card-del {
+        font-size: 0.62rem; letter-spacing: 0.06em; text-transform: uppercase;
+        color: #b07070; border: 1px solid var(--red-border);
+        padding: 0.35rem 0.6rem; border-radius: 2px; background: none; cursor: pointer; transition: all 0.2s;
+    }
+    .card-del:hover { background: var(--red-dim); border-color: #5a3030; color: #d09090; }
 
-        .form-label {
-            display: block;
-            font-size: 0.8rem;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            color: var(--text-muted);
-            margin-bottom: 0.6rem;
-            font-weight: 400;
-        }
+    /* EXIF badge on card */
+    .card-exif {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.25rem;
+        margin-top: 0.45rem;
+    }
+    .exif-pill {
+        font-size: 0.58rem;
+        letter-spacing: 0.06em;
+        background: var(--surface-3);
+        border: 1px solid var(--border);
+        padding: 2px 6px;
+        border-radius: 2px;
+        color: var(--text-muted);
+        white-space: nowrap;
+    }
 
-        .form-control {
-            width: 100%;
-            padding: 0.75rem 1rem;
-            background: var(--panel-strong);
-            border: 1px solid var(--border);
-            color: var(--text);
-            font-family: 'DM Sans', sans-serif;
-            font-size: 0.95rem;
-            border-radius: 4px;
-            transition: all 0.2s ease;
-        }
+    /* ── SortableJS ghost / chosen ─────────────────────────────────────── */
+    .sortable-ghost {
+        opacity: 0.35;
+        background: var(--gold-dim);
+        border: 1px dashed var(--gold) !important;
+    }
+    .sortable-chosen {
+        box-shadow: 0 8px 24px rgba(0,0,0,0.55);
+        border-color: var(--gold) !important;
+    }
 
-        .form-control:focus {
-            outline: none;
-            border-color: var(--accent);
-            box-shadow: 0 0 0 3px rgba(200, 169, 110, 0.1);
-        }
+    /* ── EMPTY STATE ────────────────────────────────────────────────────── */
+    .empty {
+        text-align: center;
+        padding: 4rem 1rem;
+        color: var(--text-ghost);
+    }
+    .empty-icon { font-size: 1.5rem; opacity: 0.3; margin-bottom: 0.75rem; }
+    .empty-title { font-family: 'Cormorant Garamond', serif; font-size: 1.35rem; color: var(--text-muted); margin-bottom: 0.4rem; }
+    .empty-sub   { font-size: 0.8rem; }
 
-        .form-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 1rem;
-        }
-
-        .upload-btn {
-            background: var(--accent);
-            color: var(--bg);
-            border: none;
-            padding: 0.8rem 2rem;
-            font-size: 0.8rem;
-            letter-spacing: 0.1em;
-            text-transform: uppercase;
-            font-weight: 600;
-            cursor: pointer;
-            border-radius: 4px;
-            transition: all 0.2s ease;
-        }
-
-        .upload-btn:hover {
-            background: #dab86a;
-        }
-
-        /* Photos Grid */
-        .photos-section h2 {
-            font-family: 'Cormorant Garamond', serif;
-            font-size: 1.5rem;
-            margin-bottom: 1.5rem;
-            color: var(--text);
-        }
-
-        .photos-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-            gap: 1.5rem;
-        }
-
-        .photo-card {
-            background: var(--panel);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            overflow: hidden;
-            transition: all 0.3s ease;
-        }
-
-        .photo-card:hover {
-            border-color: var(--accent);
-            transform: translateY(-4px);
-        }
-
-        .photo-card img {
-            width: 100%;
-            height: 200px;
-            object-fit: cover;
-            display: block;
-        }
-
-        .photo-info {
-            padding: 1rem;
-        }
-
-        .photo-title {
-            font-weight: 600;
-            margin-bottom: 0.25rem;
-            font-size: 0.95rem;
-        }
-
-        .photo-category {
-            font-size: 0.78rem;
-            color: var(--accent);
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            margin-bottom: 0.75rem;
-        }
-
-        .photo-actions {
-            display: flex;
-            gap: 0.5rem;
-        }
-
-        .photo-actions a,
-        .photo-actions button {
-            flex: 1;
-            padding: 0.6rem 0.8rem;
-            font-size: 0.7rem;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            border: 1px solid var(--border);
-            background: transparent;
-            color: var(--text);
-            border-radius: 4px;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            text-align: center;
-            text-decoration: none;
-        }
-
-        .photo-actions a:hover,
-        .photo-actions button:hover {
-            background: var(--accent-soft);
-            border-color: var(--accent);
-            color: var(--accent);
-        }
-
-        .delete-btn {
-            color: #e0a0a0;
-            border-color: #4a2424;
-        }
-
-        .delete-btn:hover {
-            background: rgba(160, 80, 80, 0.2);
-            border-color: #a0a0a0;
-        }
-
-        /* Toast Messages */
-        .toast-container {
-            position: fixed;
-            top: 2rem;
-            right: 2rem;
-            z-index: 1000;
-        }
-
-        .toast {
-            background: rgba(20,18,16,0.95);
-            border: 1px solid var(--border);
-            border-radius: 4px;
-            padding: 1rem 1.5rem;
-            margin-bottom: 1rem;
-            min-width: 300px;
-            animation: slideIn 0.3s ease;
-        }
-
-        .toast.success {
-            border-color: #2a4a2a;
-            background: rgba(100, 140, 100, 0.2);
-            color: #a0e0a0;
-        }
-
-        .toast.error {
-            border-color: #4a2424;
-            background: rgba(160, 80, 80, 0.2);
-            color: #e0a0a0;
-        }
-
-        @keyframes slideIn {
-            from {
-                transform: translateX(400px);
-                opacity: 0;
-            }
-            to {
-                transform: translateX(0);
-                opacity: 1;
-            }
-        }
-
-        .empty-state {
-            text-align: center;
-            padding: 3rem 1rem;
-            color: var(--text-muted);
-        }
-
-        .empty-state p {
-            font-size: 1rem;
-            margin: 0;
-        }
-
-        @media (max-width: 768px) {
-            .form-row {
-                grid-template-columns: 1fr;
-            }
-            .photos-grid {
-                grid-template-columns: 1fr;
-            }
-            .admin-header {
-                flex-direction: column;
-                gap: 1rem;
-            }
-        }
+    /* ── TOAST ──────────────────────────────────────────────────────────── */
+    .toast-rack {
+        position: fixed;
+        top: 66px; right: 1rem;
+        z-index: 900;
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+    }
+    .toast {
+        font-size: 0.78rem;
+        padding: 0.6rem 1rem;
+        border-radius: 3px;
+        border: 1px solid;
+        animation: toastIn 0.25s ease;
+        min-width: 200px; max-width: 300px;
+    }
+    .toast.ok  { background: #121e16; border-color: #1e3624; color: #7ec99a; }
+    .toast.err { background: #1e1212; border-color: #361e1e; color: #c97e7e; }
+    @keyframes toastIn  { from { opacity:0; transform:translateX(10px); } to { opacity:1; transform:translateX(0); } }
+    @keyframes toastOut { from { opacity:1; } to { opacity:0; transform:translateX(10px); } }
     </style>
 </head>
 <body>
-<header class="admin-header">
-    <h1>Admin Dashboard</h1>
-    <div class="admin-nav">
-        <a href="/" class="btn">View Gallery</a>
-        <form action="/logout" method="post" style="display: inline;">
-            <button type="submit" class="btn">Logout</button>
+
+<!-- ── TOASTS ──────────────────────────────────────────────────────────────── -->
+<div class="toast-rack" id="toastRack">
+    <div th:if="${toastMsg}"
+         th:class="${toastType == 'success'} ? 'toast ok' : 'toast err'"
+         id="serverToast"
+         th:text="${toastMsg}">
+    </div>
+</div>
+
+<!-- ── NAVBAR ─────────────────────────────────────────────────────────────── -->
+<nav class="navbar">
+    <div class="nav-brand">
+        June Mangyao
+        <span class="admin-badge">Admin</span>
+    </div>
+    <div class="nav-actions">
+        <a th:href="@{/}" class="btn">← View Gallery</a>
+        <form th:action="@{/logout}" method="post" style="display:inline;">
+            <button type="submit" class="btn danger">Logout</button>
         </form>
     </div>
-</header>
+</nav>
 
-<div class="admin-container">
-    <!-- Upload Section -->
-    <div class="upload-section">
-        <h2>Add New Photo</h2>
-        <form action="/upload" method="post" enctype="multipart/form-data">
-            <div class="form-group">
-                <label class="form-label" for="file">Select Photo</label>
-                <input type="file" class="form-control" id="file" name="file" accept="image/*" required>
+<!-- ── MAIN CONTENT ───────────────────────────────────────────────────────── -->
+<div class="container">
+
+    <!-- Page heading + stats -->
+    <div class="page-head">
+        <div>
+            <h1 class="page-title">Photo Management</h1>
+            <p class="page-sub">Drag cards to reorder · Edit titles and categories · Remove photos</p>
+        </div>
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-val" th:text="${#lists.size(photos)}">0</div>
+                <div class="stat-lbl">Total Photos</div>
             </div>
+        </div>
+    </div>
 
-            <div class="form-group">
-                <label class="form-label" for="categoryName">Category</label>
-                <select class="form-control" id="categoryName" name="categoryName" required>
-                    <option value="">Choose a category</option>
+    <!-- Upload panel -->
+    <div class="upload-panel">
+        <p class="panel-title">Upload New Photo</p>
+        <form th:action="@{/upload}" method="post" enctype="multipart/form-data"
+              class="upload-form" id="uploadForm">
+            <div class="field">
+                <label>Image File (JPG / PNG)</label>
+                <div class="drop-zone" id="dropZone">
+                    <input type="file" name="file" id="fileInput" accept="image/jpeg,image/jpg,image/png" required>
+                    <span class="drop-icon">+</span>
+                    <span class="drop-text" id="dropText">Drop or click to select</span>
+                    <span class="drop-filename" id="dropFilename"></span>
+                </div>
+            </div>
+            <div class="field">
+                <label>Category</label>
+                <select name="categoryName" required>
+                    <option value="" disabled selected>Select…</option>
                     <option value="Street">Street</option>
                     <option value="Portrait">Portrait</option>
-                    <option value="Festival">Festival</option>
-                    <option value="Landscape">Landscape</option>
                     <option value="Wildlife">Wildlife</option>
+                    <option value="Landscape">Landscape</option>
+                    <option value="Festival">Festival</option>
                 </select>
             </div>
-
-            <button type="submit" class="upload-btn">Upload Photo</button>
+            <button type="submit" class="btn-upload">Upload Photo</button>
         </form>
     </div>
 
-    <!-- Photos List -->
-    <div class="photos-section">
-        <h2>Your Photos</h2>
+    <!-- Reorder hint -->
+    <div class="reorder-hint" th:if="${!#lists.isEmpty(photos)}">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+            <line x1="3" y1="6"  x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+        </svg>
+        Drag &amp; drop cards to reorder the gallery. Changes save automatically.
+        <span id="reorder-status">Saving…</span>
+    </div>
 
-        <div th:if="${photos.isEmpty()}" class="empty-state">
-            <p>No photos yet. Upload your first photo above!</p>
-        </div>
+    <!-- Empty state -->
+    <div th:if="${#lists.isEmpty(photos)}" class="empty">
+        <div class="empty-icon">◇</div>
+        <div class="empty-title">No photos yet</div>
+        <p class="empty-sub">Upload your first photo using the form above.</p>
+    </div>
 
-        <div class="photos-grid" th:if="${!photos.isEmpty()}">
-            <div class="photo-card" th:each="photo : ${photos}">
-                <img th:src="@{/photo/{id}(id=${photo.id})}" alt="Photo">
-                <div class="photo-info">
-                    <div class="photo-category" th:text="${photo.category}">Category</div>
-                    <div class="photo-title" th:text="${photo.fileName}">Photo Title</div>
-                    <div class="photo-actions">
-                        <a th:href="@{/edit/{id}(id=${photo.id})}" class="edit-link">Edit</a>
-                        <form th:action="@{/delete/{id}(id=${photo.id})}" method="post" style="flex: 1;">
-                            <button type="submit" class="delete-btn" onclick="return confirm('Are you sure?')">Delete</button>
-                        </form>
+    <!-- ── DRAG-AND-DROP PHOTO GRID ──────────────────────────────────── -->
+    <div class="photo-grid" id="photoGrid" th:if="${!#lists.isEmpty(photos)}">
+
+        <div class="photo-card"
+             th:each="photo : ${photos}"
+             th:data-id="${photo.id}">
+
+            <!-- Drag handle -->
+            <div class="drag-handle" title="Drag to reorder">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="rgba(200,169,110,0.7)" stroke-width="2.5" stroke-linecap="round">
+                    <circle cx="9" cy="5"  r="1.5" fill="rgba(200,169,110,0.7)"/>
+                    <circle cx="15" cy="5" r="1.5" fill="rgba(200,169,110,0.7)"/>
+                    <circle cx="9" cy="12"  r="1.5" fill="rgba(200,169,110,0.7)"/>
+                    <circle cx="15" cy="12" r="1.5" fill="rgba(200,169,110,0.7)"/>
+                    <circle cx="9" cy="19"  r="1.5" fill="rgba(200,169,110,0.7)"/>
+                    <circle cx="15" cy="19" r="1.5" fill="rgba(200,169,110,0.7)"/>
+                </svg>
+            </div>
+
+            <!-- Thumbnail (covers fixed height, natural ratio in lightbox) -->
+            <img class="card-thumb"
+                 th:src="@{'/photo/' + ${photo.id}}"
+                 th:alt="${photo.title != null ? photo.title : photo.fileName}"
+                 loading="lazy"
+                 decoding="async"
+                 draggable="false"
+                 oncontextmenu="return false;">
+
+            <div class="card-body">
+                <!-- Filename label -->
+                <div class="card-filename" th:text="${photo.fileName}">filename.jpg</div>
+
+                <!-- Edit form -->
+                <form th:action="@{'/edit/' + ${photo.id}}" method="post" class="card-form">
+                    <input class="card-input" type="text" name="title"
+                           th:value="${photo.title}"
+                           placeholder="Title…">
+                    <select class="card-select" name="categoryName">
+                        <option value="" th:selected="${photo.category == null}">— Keep category —</option>
+                        <option value="Street"    th:selected="${photo.category == 'Street'}">Street</option>
+                        <option value="Portrait"  th:selected="${photo.category == 'Portrait'}">Portrait</option>
+                        <option value="Wildlife"  th:selected="${photo.category == 'Wildlife'}">Wildlife</option>
+                        <option value="Landscape" th:selected="${photo.category == 'Landscape'}">Landscape</option>
+                        <option value="Festival"  th:selected="${photo.category == 'Festival'}">Festival</option>
+                    </select>
+                    <textarea class="card-textarea" name="description"
+                              rows="2"
+                              placeholder="Description…"
+                              th:text="${photo.description}"></textarea>
+                    <div class="card-actions">
+                        <button type="submit" class="card-save">Save</button>
+                        <a th:href="@{'/delete/' + ${photo.id}}"
+                           class="card-del"
+                           onclick="return confirm('Delete this photo permanently?')">Delete</a>
                     </div>
+                </form>
+
+                <!-- EXIF pills — shown as read-only info badges -->
+                <div class="card-exif">
+                    <span class="exif-pill" th:if="${photo.aperture != null and photo.aperture != 'N/A'}"
+                          th:text="${photo.aperture}">f/2.8</span>
+                    <span class="exif-pill" th:if="${photo.shutterSpeed != null and photo.shutterSpeed != 'N/A'}"
+                          th:text="${photo.shutterSpeed}">1/500</span>
+                    <span class="exif-pill" th:if="${photo.iso != null and photo.iso != 0}"
+                          th:text="'ISO ' + ${photo.iso}">ISO 800</span>
+                    <span class="exif-pill" th:if="${photo.focalLength != null and photo.focalLength != 'N/A'}"
+                          th:text="${photo.focalLength}">50mm</span>
+                    <span class="exif-pill" th:if="${photo.cameraModel != null and photo.cameraModel != 'N/A'}"
+                          th:text="${photo.cameraModel}">Sony A7III</span>
                 </div>
             </div>
         </div>
-    </div>
-</div>
 
-<!-- Toast Messages -->
-<div class="toast-container">
-    <div class="toast success" th:if="${toastMsg}" th:text="${toastMsg}"></div>
-</div>
+    </div><!-- /#photoGrid -->
 
+</div><!-- /.container -->
+
+<!-- SortableJS CDN -->
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
 <script>
-    // Auto-hide toast messages after 3 seconds
-    const toasts = document.querySelectorAll('.toast');
-    toasts.forEach(toast => {
-        setTimeout(() => {
-            toast.style.animation = 'slideIn 0.3s ease reverse';
-            setTimeout(() => toast.remove(), 300);
-        }, 3000);
+
+/* ── Drag-and-drop reorder ──────────────────────────────────────────────── */
+const grid = document.getElementById('photoGrid');
+if (grid) {
+    Sortable.create(grid, {
+        animation:     220,
+        ghostClass:    'sortable-ghost',
+        chosenClass:   'sortable-chosen',
+        handle:        '.photo-card',   // entire card is the drag handle
+        delay:         80,              // small delay prevents accidental drags on click
+        delayOnTouchOnly: true,
+
+        onEnd: function () {
+            // Collect ordered IDs after drop
+            const ids = Array.from(grid.querySelectorAll('.photo-card'))
+                             .map(el => parseInt(el.dataset.id));
+
+            // Show saving indicator
+            const status = document.getElementById('reorder-status');
+            if (status) { status.style.display = 'inline'; status.textContent = 'Saving…'; }
+
+            fetch('/api/reorder', {
+                method:  'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body:    JSON.stringify({ ids: ids })
+            })
+            .then(res => {
+                if (!res.ok) throw new Error('Server responded ' + res.status);
+                return res.json();
+            })
+            .then(data => {
+                if (status) { status.textContent = 'Saved ✓'; }
+                showToast('Display order saved.', 'ok');
+                setTimeout(() => { if (status) status.style.display = 'none'; }, 2500);
+            })
+            .catch(err => {
+                console.error('Reorder failed:', err);
+                if (status) { status.textContent = 'Error — try again'; }
+                showToast('Reorder failed. Please refresh and try again.', 'err');
+            });
+        }
     });
+}
+
+/* ── Toast helper ───────────────────────────────────────────────────────── */
+function showToast(msg, type) {
+    const rack = document.getElementById('toastRack');
+    const el   = document.createElement('div');
+    el.className   = 'toast ' + type;
+    el.textContent = msg;
+    rack.appendChild(el);
+    setTimeout(() => {
+        el.style.animation = 'toastOut 0.3s ease forwards';
+        setTimeout(() => el.remove(), 300);
+    }, 3500);
+}
+
+// Auto-dismiss server toast (flash attributes from redirects)
+const serverToast = document.getElementById('serverToast');
+if (serverToast) {
+    setTimeout(() => {
+        serverToast.style.animation = 'toastOut 0.3s ease forwards';
+        setTimeout(() => serverToast.remove(), 300);
+    }, 3500);
+}
+
+/* ── Drag-and-drop file upload zone ─────────────────────────────────────── */
+const dropZone  = document.getElementById('dropZone');
+const fileInput = document.getElementById('fileInput');
+const dropText  = document.getElementById('dropText');
+const dropFname = document.getElementById('dropFilename');
+
+if (dropZone && fileInput) {
+    dropZone.addEventListener('dragover', e => {
+        e.preventDefault();
+        dropZone.classList.add('dragover');
+    });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+    dropZone.addEventListener('drop', e => {
+        e.preventDefault();
+        dropZone.classList.remove('dragover');
+        const f = e.dataTransfer.files[0];
+        if (f) { fileInput.files = e.dataTransfer.files; setFilename(f.name); }
+    });
+    fileInput.addEventListener('change', () => {
+        if (fileInput.files[0]) setFilename(fileInput.files[0].name);
+    });
+
+    function setFilename(name) {
+        dropText.style.display  = 'none';
+        dropFname.style.display = 'inline';
+        dropFname.textContent   = '📎 ' + name;
+    }
+}
+
 </script>
 </body>
 </html>
